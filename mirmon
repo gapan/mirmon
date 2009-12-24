@@ -1,4 +1,4 @@
-#! /sw/bin/perl -w
+#! /usr/bin/perl -w
 
 # Copyright (c) 2003 Henk Penning, all rights reserved.
 # penning@cs.uu.nl, http://www.cs.uu.nl/staff/henkp.html
@@ -24,14 +24,15 @@
 #
 # Thanks to Klaus Heinz <heinz@NetBSD.org> for sugestions ao htm_head
 
-my $PRG = 'mirmon' ;
-my $VER = '$Id: mirmon,v 1.38 2007/08/18 15:00:07 henkp Exp henkp $' ;
-
 use strict ;
 use IO::Pipe ;
 use IO::Select ;
 use Net::hostent ;
 
+my $PRG = 'mirmon' ;
+my $VER = "1.39" ;
+
+my $VERSION = "$PRG version $VER - Sat Dec 19 17:25:57 2009 - henkp" ;
 my $DEF_CNF = "/etc/$PRG.conf" ;
 
 my %CNF =
@@ -44,6 +45,7 @@ my %CNF =
       list_style plain
       put_histo  top
       randomize  1
+      add_slash  1
     ) ;
 
 my @REQ_KEYS =
@@ -90,9 +92,11 @@ sub Warn  { warn "$prog: $_[0]\n" ; }
 
 use Getopt::Long ;
 Getopt::Long::config('no_ignore_case') ;
-# Usage() unless GetOptions() ;
-my %opt = () ; Usage() unless GetOptions (\%opt,'v','q','t=i','get=s','c=s') ;
-Usage("Arg count\n") unless @ARGV >= 0 ;
+my %opt = () ;
+Usage '' unless GetOptions ( \%opt, qw(v q t=i get=s c=s version) ) ;
+Usage "Arg count\n" unless @ARGV >= 0 ;
+
+if ( $opt{version} ) { printf "%s-%s\n", $PRG, $VER ; exit ; }
 
 my %WGT ;
 my $GET = IO::Select -> new () ;
@@ -181,14 +185,14 @@ sub get_conf
           }
         elsif ( $key eq 'no_randomize' )
           { $CNF { randomize } = 0 ; }
+        elsif ( $key eq 'no_add_slash' )
+          { $CNF { add_slash } = 0 ; }
         elsif ( $key eq 'include' )
           { get_conf $val ; }
         elsif ( $key eq 'show' )
           { show_conf unless $opt{q} ; }
         elsif ( $key eq 'exit' )
           { Error 'exit per config directive' ; }
-        elsif ( $key eq 'max_age' )
-          { $CNF { max_sync } = $val ; }
         else
           { show_conf ;
             Error "unknown keyword '$key' (value '$val')" ;
@@ -384,7 +388,7 @@ sub get_ccs
 sub type_site
   { my $url = shift ;
     my ( $type, $site, $home ) ;
-    if ( $url =~ m!^(ftp|http)://([^/:]+)(:\d+)?/! )
+    if ( $url =~ m!^(ftp|https?|rsync)://([^/:]+)(:\d+)?/! )
       { $type = $1 ; $site = $2 ; $home = $& ; }
     return $type, $site, $home ;
   }
@@ -395,30 +399,27 @@ sub home { my ( $t, $s, $h) = type_site $_[0] ; $h ; }
 
 sub get_list
   { my $LST = shift ;
-    my ( $reg, $url ) ;
+    my ( $reg, $url, $mail ) ;
     open LST, $LST or Error "can't open '$LST' ($!)" ;
     while ( <LST> )
       { chop ;
         next if /^#/ ;
         next if /^\s*$/ ;
+
         if ( $CNF { list_style } eq 'plain' )
-          { ( $reg, $url ) = split ' ' ;
-            unless ( $url =~ m!/$! )
-              { print "*** mirmon appended '/' to $url\n" unless $opt{q} ;
-                $url .= '/' ;
-              }
-          }
+          { ( $reg, $url, $mail ) = split ' ' ; }
         elsif ( $CNF { list_style } eq 'apache' )
           { my $apache_type ;
-            ( $apache_type, $reg, $url ) = split ' ' ;
+            ( $apache_type, $reg, $url, $mail ) = split ' ' ;
             unless (  defined $APA_TYPES { $apache_type } )
               { print "*** strange type : $apache_type\n" unless $opt{q} ;
                 next ;
               }
-            unless ( $url =~ m!/$! )
-              { print "*** missing '/' in $url\n" unless $opt{q} ;
-                $url .= '/' ;
-              }
+          }
+
+        if ( $CNF { add_slash } and $url !~ m!/$! )
+          { print "*** appended '/' to $url\n" unless $opt{q} ;
+            $url .= '/' ;
           }
 
         my $site = site $url ;
@@ -586,7 +587,9 @@ sub age_avg
     my $mean = $tot / $cnt ;
 
     my $median ;
-    if ( $cnt % 2 )
+    if ( $cnt == 1 )
+      { $median = $tab [ 0 ] ; }
+    elsif ( $cnt % 2 )
       { my $mid = int ( $#tab / 2 ) ;
         $median = ( $tab [ $mid ] + $tab [ $mid + 1 ] ) / 2 ;
       }
@@ -790,6 +793,15 @@ sub by_CCS { ( $CCS { $a } || $a ) cmp ( $CCS { $b } || $b ) ; }
 
 sub legend ;
 
+sub mir_url
+  { my $hrf = shift ;
+    my $txt = shift ;
+    if ( $hrf =~ /^rsync/ )
+      { $txt ; }
+    else
+      { url ( $hrf, $txt ) ; }
+  }
+
 sub gen_page
   { my $PPP = shift ;
     my $TMP = "$PPP.tmp" ;
@@ -955,8 +967,8 @@ sub gen_page
             printf PPP
                  "  <TD ALIGN=\"RIGHT\">%s&nbsp;&nbsp;%s</TD>\n"
               .  "  <TD>%s</TD>\n"
-              , url ( $url , $site )
-              , url ( home ( $url ), '@' )
+              , mir_url ( $url , $site )
+              , mir_url ( home ( $url ), '@' )
               , $type
               ;
 
@@ -1007,7 +1019,7 @@ sub gen_page
       '<IMG BORDER=2 ALT="mirmon" SRC="%s/mirmon.gif">' , $CNF { icons } ;
     print PPP sprintf "<TH><A HREF=\"%s\">%s</A></TH>\n"
       , 'http://www.cs.uu.nl/people/henkp/mirmon/', $MIR_IMG ;
-    print PPP "<TD>$VER</TD>\n" ;
+    print PPP "<TD>$VERSION</TD>\n" ;
     print PPP "</TR></TABLE></BLOCKQUOTE>\n" ;
     print PPP $FOOT ;
     print PPP "</BODY>\n" ;
@@ -1184,6 +1196,7 @@ sub get_dates
     my @QUE ;
     my $PAR = $CNF { max_probes } ;
     my $cnt_LST = scalar keys %LST ;
+    my $pick = 1 + int ( rand $cnt_LST / 100 ) ;
     for my $url ( sort keys %LST )
       { if ( $opt{get} eq 'all' or ! exists $OLD { $url } )
           { push @QUE, $url ; }
@@ -1199,7 +1212,7 @@ sub get_dates
                  )
                )
               { push @QUE, $url ; }
-            elsif ( $CNF { randomize } and 0 == int rand $cnt_LST )
+            elsif ( $CNF { randomize } and rand $cnt_LST <= $pick )
               { push @QUE, $url ; }
             else
               { $RES { $url } = $OLD { $url } ; }
@@ -1311,9 +1324,12 @@ __END__
   reads one line from the pipe. Then it flushes and closes the
   pipe. No attempt is made to kill the probe.
 
-  The probe should return something that looks like "1043625600\n",
-  that is, a timestamp followed by a newline. The exit status of
-  the probe is ignored.
+  The probe should return something that looks like 
+  
+    1043625600 ...
+
+  that is, a line of text starting with a timestamp. The exit status
+  of the probe is ignored.
 
 =head1 CONFIG FILE
 
@@ -1382,19 +1398,20 @@ __END__
 
   -- plain : lines like
 
-       us http://www.tux.org/
-       nl http://apache.cs.uu.nl/dist/
+       us http://www.tux.org/ [email] ...
+       nl http://apache.cs.uu.nl/dist/ [email] ...
+       nl rsync://archive.cs.uu.nl/apache-dist/ [email] ...
 
   -- apache : lines like those in the apache mirrors.list
 
-       ftp  us ftp://ftp.tux.org/pub/net/apache/dist/ user@tux.org
-       http nl http://apache.cs.uu.nl/dist/ user@cs.uu.nl
+       ftp  us ftp://ftp.tux.org/pub/net/apache/dist/ user@tux.org ...
+       http nl http://apache.cs.uu.nl/dist/ user@cs.uu.nl ...
+
+  Note that in style 'plain' the third item is reserved for an
+  optional email address : the site's contact address.
 
   Specify the required format with 'list_style' (see below).
   The default style is 'plain'.
-
-  If the url part of a line doesn't end in a slash ('/'), mirmon
-  adds a slash and issues a warning unless it is in quiet mode.
 
 =head2 web_page <file name>
 
@@ -1408,7 +1425,7 @@ __END__
 
   Specify the program+args to probe the mirrors. Example:
 
-    probe /sw/bin/wget -q -O - -T %TIMEOUT% -t 1 %URL%TIME
+    probe /usr/bin/wget -q -O - -T %TIMEOUT% -t 1 %URL%TIME
 
   Before the program is started, %TIMEOUT% and %URL% are
   substituted with the proper timeout and url values.
@@ -1425,6 +1442,9 @@ __END__
     1043625600
     1043625600 Mon Jan 27 00:00:00 2003
     1043625600 www.apache.org Mon Jan 27 00:00:00 2003
+
+  Mirmon is distributed with a program 'probe' that handles
+  ftp, http and rsync urls.
 
 =head2 state <file name>
 
@@ -1538,6 +1558,14 @@ __END__
 
   If you don't want this behaviour, use 'no_randomize'.
 
+=head2 no_add_slash
+
+  If the url part of a line in the mirror_list doesn't end
+  in a slash ('/'), mirmon adds a slash and issues a warning
+  unless it is in quiet mode.
+
+  If you don't want this behaviour, use 'no_add_slash'.
+
 =head2 list_style plain|apache
 
   Optionally specify the format ('plain' or 'apache') of the
@@ -1611,7 +1639,7 @@ __END__
   updated. The state history is updated when the state file is updated
   and the last update of the history state was 24 (or more) hours ago.
   The status is determined by the site's age and a few configuration
-  parameters. The details are explained in the legend of the report page.
+  parameters (min_sync, max_sync, max_poll).
 
 =head2 field 7 : last probe
 
@@ -1623,7 +1651,7 @@ __END__
 
 =item *
 
-  The '#!' path for perl is probably wrong.
+  The (empty) state file must exist before mirmon runs.
 
 =back
 
@@ -1633,11 +1661,11 @@ __END__
 
 <BLOCKQUOTE>
   &copy; 2003
-  <A HREF="http://www.cs.uu.nl/staff/henkp.html">Henk P. Penning</A>,
+  <A HREF="http://people.cs.uu.nl/henkp/">Henk P. Penning</A>,
   <A HREF="http://www.cs.uu.nl/">Computer Science Department</A>,
   <A HREF="http://www.uu.nl/">Utrecht University</A>
   <BR>
-  $Id: mirmon,v 1.38 2007/08/18 15:00:07 henkp Exp henkp $
+  mirmon-1.39 - Sat Dec 19 17:25:57 2009 ; henkp
 </BLOCKQUOTE>
 
 =end html
@@ -1645,14 +1673,16 @@ __END__
 =begin text
 
   (c) 2003 Henk P. Penning, Computer Science Department, Utrecht University
-  http://www.cs.uu.nl/staff/henkp.html -- penning@cs.uu.nl
+  http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
+  mirmon-1.39 - Sat Dec 19 17:25:57 2009 ; henkp
 
 =end text
 
 =begin man
 
   (c) 2003 Henk P. Penning, Computer Science Department, Utrecht University
-  http://www.cs.uu.nl/staff/henkp.html -- penning@cs.uu.nl
+  http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
+  mirmon-1.39 - Sat Dec 19 17:25:57 2009 ; henkp
 
 =end man
 

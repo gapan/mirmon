@@ -37,9 +37,12 @@ USAGE
       reads one line from the pipe. Then it flushes and closes the
       pipe. No attempt is made to kill the probe.
 
-      The probe should return something that looks like "1043625600\n",
-      that is, a timestamp followed by a newline. The exit status of
-      the probe is ignored.
+      The probe should return something that looks like 
+  
+        1043625600 ...
+
+      that is, a line of text starting with a timestamp. The exit status
+      of the probe is ignored.
 
 CONFIG FILE
   location
@@ -101,19 +104,20 @@ CONFIG FILE : required entries
 
       -- plain : lines like
 
-           us http://www.tux.org/
-           nl http://apache.cs.uu.nl/dist/
+           us http://www.tux.org/ [email] ...
+           nl http://apache.cs.uu.nl/dist/ [email] ...
+           nl rsync://archive.cs.uu.nl/apache-dist/ [email] ...
 
       -- apache : lines like those in the apache mirrors.list
 
-           ftp  us ftp://ftp.tux.org/pub/net/apache/dist/ user@tux.org
-           http nl http://apache.cs.uu.nl/dist/ user@cs.uu.nl
+           ftp  us ftp://ftp.tux.org/pub/net/apache/dist/ user@tux.org ...
+           http nl http://apache.cs.uu.nl/dist/ user@cs.uu.nl ...
+
+      Note that in style 'plain' the third item is reserved for an
+      optional email address : the site's contact address.
 
       Specify the required format with 'list_style' (see below).
       The default style is 'plain'.
-
-      If the url part of a line doesn't end in a slash ('/'), mirmon
-      adds a slash and issues a warning unless it is in quiet mode.
 
   web_page <file name>
       Specify where the html report page is written.
@@ -124,7 +128,7 @@ CONFIG FILE : required entries
   probe <program + arguments>
       Specify the program+args to probe the mirrors. Example:
 
-        probe /sw/bin/wget -q -O - -T %TIMEOUT% -t 1 %URL%TIME
+        probe /usr/bin/wget -q -O - -T %TIMEOUT% -t 1 %URL%TIME
 
       Before the program is started, %TIMEOUT% and %URL% are
       substituted with the proper timeout and url values.
@@ -141,6 +145,9 @@ CONFIG FILE : required entries
         1043625600
         1043625600 Mon Jan 27 00:00:00 2003
         1043625600 www.apache.org Mon Jan 27 00:00:00 2003
+
+      Mirmon is distributed with a program 'probe' that handles
+      ftp, http and rsync urls.
 
   state <file name>
       Specify where the file containing the state is written.
@@ -239,6 +246,13 @@ CONFIG FILE : optional entries
 
       If you don't want this behaviour, use 'no_randomize'.
 
+  no_add_slash
+      If the url part of a line in the mirror_list doesn't end
+      in a slash ('/'), mirmon adds a slash and issues a warning
+      unless it is in quiet mode.
+
+      If you don't want this behaviour, use 'no_add_slash'.
+
   list_style plain|apache
       Optionally specify the format ('plain' or 'apache') of the
       mirror-list. See the description of 'mirror_list' above.
@@ -299,16 +313,17 @@ STATE FILE FORMAT
       updated. The state history is updated when the state file is updated
       and the last update of the history state was 24 (or more) hours ago.
       The status is determined by the site's age and a few configuration
-      parameters. The details are explained in the legend of the report page.
+      parameters (min_sync, max_sync, max_poll).
 
   field 7 : last probe
       The timestamp of the last probe.
 
 INSTALLATION
     *
-          The '#!' path for perl is probably wrong.
+          The (empty) state file must exist before mirmon runs.
 
 AUTHOR
       (c) 2003 Henk P. Penning, Computer Science Department, Utrecht University
-      http://www.cs.uu.nl/staff/henkp.html -- penning@cs.uu.nl
+      http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
+      mirmon-1.39 - Sat Dec 19 17:25:57 2009 ; henkp
 

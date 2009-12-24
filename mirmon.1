@@ -128,8 +128,8 @@
 .rm #[ #] #H #V #F C
 .\" ========================================================================
 .\"
-.IX Title "MIRMON 1"
-.TH MIRMON 1 "2009-12-11" "perl v5.8.5" "User Contributed Perl Documentation"
+.IX Title "MIRMON-DIST 1"
+.TH MIRMON-DIST 1 "2009-12-19" "perl v5.8.5" "User Contributed Perl Documentation"
 .SH "NAME"
 .Vb 1
 \&  mirmon - monitor the state of mirrors
@@ -185,10 +185,17 @@
 \&  pipe. No attempt is made to kill the probe.
 .Ve
 .PP
-.Vb 3
-\&  The probe should return something that looks like "1043625600\en",
-\&  that is, a timestamp followed by a newline. The exit status of
-\&  the probe is ignored.
+.Vb 1
+\&  The probe should return something that looks like
+.Ve
+.PP
+.Vb 1
+\&    1043625600 ...
+.Ve
+.PP
+.Vb 2
+\&  that is, a line of text starting with a timestamp. The exit status
+\&  of the probe is ignored.
 .Ve
 .SH "CONFIG FILE"
 .IX Header "CONFIG FILE"
@@ -271,9 +278,10 @@
 \&  -- plain : lines like
 .Ve
 .PP
-.Vb 2
-\&       us http://www.tux.org/
-\&       nl http://apache.cs.uu.nl/dist/
+.Vb 3
+\&       us http://www.tux.org/ [email] ...
+\&       nl http://apache.cs.uu.nl/dist/ [email] ...
+\&       nl rsync://archive.cs.uu.nl/apache-dist/ [email] ...
 .Ve
 .PP
 .Vb 1
@@ -281,18 +289,18 @@
 .Ve
 .PP
 .Vb 2
-\&       ftp  us ftp://ftp.tux.org/pub/net/apache/dist/ user@tux.org
-\&       http nl http://apache.cs.uu.nl/dist/ user@cs.uu.nl
+\&       ftp  us ftp://ftp.tux.org/pub/net/apache/dist/ user@tux.org ...
+\&       http nl http://apache.cs.uu.nl/dist/ user@cs.uu.nl ...
+.Ve
+.PP
+.Vb 2
+\&  Note that in style 'plain' the third item is reserved for an
+\&  optional email address : the site's contact address.
 .Ve
 .PP
 .Vb 2
 \&  Specify the required format with 'list_style' (see below).
 \&  The default style is 'plain'.
-.Ve
-.PP
-.Vb 2
-\&  If the url part of a line doesn't end in a slash ('/'), mirmon
-\&  adds a slash and issues a warning unless it is in quiet mode.
 .Ve
 .Sh "web_page <file name>"
 .IX Subsection "web_page <file name>"
@@ -311,7 +319,7 @@
 .Ve
 .PP
 .Vb 1
-\&    probe /sw/bin/wget -q -O - -T %TIMEOUT% -t 1 %URL%TIME
+\&    probe /usr/bin/wget -q -O - -T %TIMEOUT% -t 1 %URL%TIME
 .Ve
 .PP
 .Vb 2
@@ -338,6 +346,11 @@
 \&    1043625600
 \&    1043625600 Mon Jan 27 00:00:00 2003
 \&    1043625600 www.apache.org Mon Jan 27 00:00:00 2003
+.Ve
+.PP
+.Vb 2
+\&  Mirmon is distributed with a program 'probe' that handles
+\&  ftp, http and rsync urls.
 .Ve
 .Sh "state <file name>"
 .IX Subsection "state <file name>"
@@ -487,6 +500,17 @@
 .Vb 1
 \&  If you don't want this behaviour, use 'no_randomize'.
 .Ve
+.Sh "no_add_slash"
+.IX Subsection "no_add_slash"
+.Vb 3
+\&  If the url part of a line in the mirror_list doesn't end
+\&  in a slash ('/'), mirmon adds a slash and issues a warning
+\&  unless it is in quiet mode.
+.Ve
+.PP
+.Vb 1
+\&  If you don't want this behaviour, use 'no_add_slash'.
+.Ve
 .Sh "list_style plain|apache"
 .IX Subsection "list_style plain|apache"
 .Vb 3
@@ -573,7 +597,7 @@
 \&  updated. The state history is updated when the state file is updated
 \&  and the last update of the history state was 24 (or more) hours ago.
 \&  The status is determined by the site's age and a few configuration
-\&  parameters. The details are explained in the legend of the report page.
+\&  parameters (min_sync, max_sync, max_poll).
 .Ve
 .Sh "field 7 : last probe"
 .IX Subsection "field 7 : last probe"
@@ -584,11 +608,12 @@
 .IX Header "INSTALLATION"
 .IP "\(bu" 4
 .Vb 1
-\&  The '#!' path for perl is probably wrong.
+\&  The (empty) state file must exist before mirmon runs.
 .Ve
 .SH "AUTHOR"
 .IX Header "AUTHOR"
-.Vb 2
+.Vb 3
 \&  (c) 2003 Henk P. Penning, Computer Science Department, Utrecht University
-\&  http://www.cs.uu.nl/staff/henkp.html -- penning@cs.uu.nl
+\&  http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
+\&  mirmon-1.39 - Sat Dec 19 17:25:57 2009 ; henkp
 .Ve

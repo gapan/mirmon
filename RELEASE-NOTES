@@ -1,0 +1,16 @@
+--- mirmon 1.39 -----------------------------------------------------
+
+o the mirror list can now have rsync urls like
+    rsync://rsync.apache.org/apache-dist
+
+o the mirmon distro now contains a sample program 'probe' ;
+  a simple Perl program for probing ftp, http and rsync mirrors
+
+o a new directive 'no-add-slash' prevents mirmon from
+  adding a trailing slash to urls, when one is missing
+
+o the distro now contains a mirmon.1 man page source
+
+o internal note : source management changed from rcs to svn.
+
+---------------------------------------------------------------------
