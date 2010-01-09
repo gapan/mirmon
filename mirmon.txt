@@ -1,329 +1,469 @@
-NAME
-      mirmon - monitor the state of mirrors
-
-SYNOPSIS
-      mirmon [ -v ] [ -q ] [ -t timeout ] [ -get opt ] [ -c conf ]
-
-OPTIONS
-      option v   : be verbose
-      option q   : be quiet
-      option t   : set timeout [ default 300 ] ;
-      option get : 'all'    : probe all sites
-                 : 'update' : probe a selection of the sites (see doc)
-      option c   : configuration file ; default list :
-                   ./mirmon.conf $HOME/.mirmon.conf /etc/mirmon.conf
-      -------------------------------------------------------------------
-      Documentation : the program contains 'pod' style documentation.
-      Extract the doc with 'pod2text mirmon' or 'pod2html mirmon OUT', etc.
-      -------------------------------------------------------------------
-
-USAGE
-      The program is intended to be run by cron every hour.
-
-        42 * * * * perl /path/to/mirmon -q -get update
-
-      It quietly probes a subset of the sites in a given list,
-      writes the results in the 'state' file and generates a web page
-      with the results. The subset contains the sites that are new, bad
-      and/or not probed for a specified time.
-
-      When no 'get' option is specified, the program just generates a 
-      new web page from the last known state.
-
-      The program checks the mirrors by running a (user specified)
-      program on a pipe. A (user specified) number of probes is
-      run in parallel using nonblocking IO. When something can be
-      read from the pipe, it switches the pipe to blocking IO and
-      reads one line from the pipe. Then it flushes and closes the
-      pipe. No attempt is made to kill the probe.
-
-      The probe should return something that looks like 
-  
-        1043625600 ...
-
-      that is, a line of text starting with a timestamp. The exit status
-      of the probe is ignored.
-
-CONFIG FILE
-  location
-      A config file can be specified with the -c option.
-      If -c is not used, the program looks for a config file in
-      -- ./mirmon.conf
-      -- $HOME/.mirmon.conf
-      -- /etc/mirmon.conf
-
-  syntax
-      A config file looks like this :
-
-        +--------------------------------------------------
-        |# lines that start with '#' are comment
-        |# blank lines are ignored too
-        |# tabs are replaced by a space
-        |
-        |# the config entries are 'key' and 'value' pairs
-        |# a 'key' begins in column 1
-        |# the 'value' is the rest of the line
-        |somekey  A_val B_val ...
-        |otherkey X_val Y_val ...
-        |
-        |# indented lines are glued
-        |# the next three lines mean 'somekey part1 part2 part3'
-        |somekey part1
-        |  part2
-        |  part3
-        |
-        |# lines starting with a '+' are concatenated
-        |# the next three lines mean 'somekey part1part2part3'
-        |somekey part1
-        |+ part2
-        |+ part3
-        |
-        |# lines starting with a '.' are glued too
-        |# don't use a '.' on a line by itself
-        |# 'somekey' gets the value "part1\n part2\n part3"
-        |somekey part1
-        |. part2
-        |. part3
-        +--------------------------------------------------
-
-CONFIG FILE : required entries
-  project_name <name>
-      Specify a short plaintext name for the project.
-
-        project_name Apache
-        project_name CTAN
-
-  project_url <url>
-      Specify an url pointing to the 'home' of the project.
-
-        project_url http://www.apache.org/
-
-  mirror_list <file name>
-      Specify the file containing the mirrors to probe.
-      Two formats are supported :
+MIRMON(1)            User Contributed Perl Documentation            MIRMON(1)
+
+
+
+NNAAMMEE
+       mirmon - monitor the state of mirrors
+
+SSYYNNOOPPSSIISS
+         mirmon [ -v ] [ -q ] [ -t timeout ] [ -get opt ] [ -c conf ]
+
+OOPPTTIIOONNSS
+         option v   : be verbose
+         option q   : be quiet
+         option t   : set timeout [ default 300 ] ;
+         option get : ’all’    : probe all sites
+                    : ’update’ : probe a selection of the sites (see doc)
+         option c   : configuration file ; default list :
+                      ./mirmon.conf $HOME/.mirmon.conf /etc/mirmon.conf
+         -------------------------------------------------------------------
+         Documentation : the program contains ’pod’ style documentation.
+         -------------------------------------------------------------------
 
-      -- plain : lines like
+UUSSAAGGEE
+       The program is intended to be run by cron every hour.
 
-           us http://www.tux.org/ [email] ...
-           nl http://apache.cs.uu.nl/dist/ [email] ...
-           nl rsync://archive.cs.uu.nl/apache-dist/ [email] ...
+         42 * * * * perl /path/to/mirmon -q -get update
 
-      -- apache : lines like those in the apache mirrors.list
+       It quietly probes a subset of the sites in a given list, writes the
+       results in the ’state’ file and generates a web page with the results.
+       The subset contains the sites that are new, bad and/or not probed for
+       a specified time.
 
-           ftp  us ftp://ftp.tux.org/pub/net/apache/dist/ user@tux.org ...
-           http nl http://apache.cs.uu.nl/dist/ user@cs.uu.nl ...
+       When no ’get’ option is specified, the program just generates a new
+       web page from the last known state.
 
-      Note that in style 'plain' the third item is reserved for an
-      optional email address : the site's contact address.
+       The program checks the mirrors by running a (user specified) program
+       on a pipe. A (user specified) number of probes is run in parallel
+       using nonblocking IO. When something can be read from the pipe, it
+       switches the pipe to blocking IO and reads one line from the pipe.
+       Then it flushes and closes the pipe. No attempt is made to kill the
+       probe.
 
-      Specify the required format with 'list_style' (see below).
-      The default style is 'plain'.
+       The probe should return something that looks like
 
-  web_page <file name>
-      Specify where the html report page is written.
+         1043625600 ...
 
-  icons <directory name>
-      Specify the directory where the icons can be found.
+       that is, a line of text starting with a timestamp. The exit status of
+       the probe is ignored.
 
-  probe <program + arguments>
-      Specify the program+args to probe the mirrors. Example:
+CCOONNFFIIGG FFIILLEE
+       llooccaattiioonn
 
-        probe /usr/bin/wget -q -O - -T %TIMEOUT% -t 1 %URL%TIME
+       A config file can be specified with the -c option.  If -c is not used,
+       the program looks for a config file in
 
-      Before the program is started, %TIMEOUT% and %URL% are
-      substituted with the proper timeout and url values.
+       * ..//mmiirrmmoonn..ccoonnff
+       * $$HHOOMMEE//..mmiirrmmoonn..ccoonnff
+       * //eettcc//mmiirrmmoonn..ccoonnff
 
-      Here it is assumed that each hour the root server writes
-      a timestamp in /path/to/archive/TIME, for instance with
-      a crontab entry like
-  
-        42 * * * * perl -e 'printf "%s\n", time' > /path/to/archive/TIME
+       ssyynnttaaxx
 
-      Mirmon reads one line of output from the probe and interprets
-      the first word on that line as a timestamp ; for example :
+       A config file looks like this :
 
-        1043625600
-        1043625600 Mon Jan 27 00:00:00 2003
-        1043625600 www.apache.org Mon Jan 27 00:00:00 2003
+         +--------------------------------------------------
+         │# lines that start with ’#’ are comment
+         │# blank lines are ignored too
+         │# tabs are replaced by a space
+         │
+         │# the config entries are ’key’ and ’value’ pairs
+         │# a ’key’ begins in column 1
+         │# the ’value’ is the rest of the line
+         │somekey  A_val B_val ...
+         │otherkey X_val Y_val ...
+         │
+         │# indented lines are glued
+         │# the next three lines mean ’somekey part1 part2 part3’
+         │somekey part1
+         │  part2
+         │  part3
+         │
+         │# lines starting with a ’+’ are concatenated
+         │# the next three lines mean ’somekey part1part2part3’
+         │somekey part1
+         │+ part2
+         │+ part3
+         │
+         │# lines starting with a ’.’ are glued too
+         │# don’t use a ’.’ on a line by itself
+         │# ’somekey’ gets the value "part1\n part2\n part3"
+         │somekey part1
+         │. part2
+         │. part3
+         +--------------------------------------------------
 
-      Mirmon is distributed with a program 'probe' that handles
-      ftp, http and rsync urls.
+CCOONNFFIIGG FFIILLEE :: rreeqquuiirreedd eennttrriieess
+       pprroojjeecctt__nnaammee _n_a_m_e
 
-  state <file name>
-      Specify where the file containing the state is written.
-      The program reads this file on startup and writes the
-      file when mirrors are probed (-get is specified).
+       Specify a short plaintext name for the project.
 
-  countries <file name>
-      Specify the file containing the country codes;
-      The file should contain lines like
+         project_name Apache
+         project_name CTAN
 
-        us - united states
-        nl - netherlands
+       pprroojjeecctt__uurrll _u_r_l
 
-      The mirmon package contains a recent ISO list.
+       Specify an url pointing to the ’home’ of the project.
 
-CONFIG FILE : optional entries
-  max_probes <number>
-      Optionally specify the number of parallel probes (default 25).
+         project_url http://www.apache.org/
 
-  timeout <seconds>
-      Optionally specify the timeout for the probes (default 300).
-      After the last probe is started, the program waits for
-      <timeout> + 10 seconds, cleans up and exits.
+       mmiirrrroorr__lliisstt _f_i_l_e_-_n_a_m_e
 
-  project_logo <logo>
-      Optionally specify (the SRC of the IMG of) a logo to be placed
-      top right on the page.
+       Specify the file containing the mirrors to probe.
 
-        project_logo /icons/apache.gif
-        project_logo http://www.apache.org/icons/...
+         mirror_list /path/to/mirror-list
 
-  htm_head <html>
-      Optionally specify some HTML to be placed before </HEAD>.
+       If your mirror list is generated by a program, use
 
-        htm_head
-          <link REL=StyleSheet HREF="/style.css" TYPE="text/css">
+         mirror_list /path/to/program arg1 ... │
 
-  htm_top <html>
-      Optionally specify some HTML to be placed near the top of the page.
-      The supplied text is placed between <P> and </P>.
+       Two formats are supported :
 
-        htm_top testing 1, 2, 3
+       * plain : lines like
+             us http://www.tux.org/ [email] ...
+             nl http://apache.cs.uu.nl/dist/ [email] ...
+             nl rsync://archive.cs.uu.nl/apache-dist/ [email] ...
 
-  htm_foot <html>
-      Optionally specify HTML to be placed near the bottom of the page.
+       * apache : lines like those in the apache mirrors.list
+             ftp  us ftp://ftp.tux.org/pub/net/apache/dist/ user@tux.org ...
+             http nl http://apache.cs.uu.nl/dist/ user@cs.uu.nl ...
 
-        htm_foot
-          <HR>
-          <A HREF="..."><IMG SRC="..." BORDER=0></A>
-          <HR>
+       Note that in style ’plain’ the third item is reserved for an optional
+       email address : the site’s contact address.
 
-  put_histo top|bottom|nowhere
-      Optionally specify where the age histogram must be placed.
-      The default is 'top'.
+       Specify the required format with ’list_style’ (see below).  The
+       default style is ’plain’.
 
-  min_poll <time spec>
-      For 'min_poll' see next item. A <time spec> is a number followed by
-      a unit 's' (seconds), or 'm' (minutes), or 'h' (hours), or 'd' (days).
-      For example '3d' (three days) or '36h' (36 hours).
+       wweebb__ppaaggee _f_i_l_e_-_n_a_m_e
 
-  max_poll <time spec>
-      Optionally specify the maximum probe interval. When the program is
-      called with option '-get update', all sites are probed which are :
-      -- new : the site appears in the list, but there is no known state
-      -- bad : the last probe of the site was unsuccessful
-      -- old : the last probe was more than 'max_poll' ago.
-      Sites are not probed if the last probe was less than 'min_poll' ago.
+       Specify where the html report page is written.
 
-      So, if you specify
+       iiccoonnss _d_i_r_e_c_t_o_r_y_-_n_a_m_e
 
-        min_poll 4h
-        max_poll 12h
+       Specify the directory where the icons can be found.
 
-      the 'reachable' sites are probed twice daily and the 'unreachable'
-      sites are probed at most six times a day.
+       pprroobbee _p_r_o_g_r_a_m _+ _a_r_g_u_m_e_n_t_s
 
-      The default 'min_poll' is '1h' (1 hour).
-      The default 'max_poll' is '4h' (4 hours).
+       Specify the program+args to probe the mirrors. Example:
 
-  min_sync <time spec>
-      Optionally specify how often the mirrors are required to
-      make an update. The default 'min_sync' is '1d' (1 day).
+         probe /usr/bin/wget -q -O - -T %TIMEOUT% -t 1 %URL%TIME
 
-  max_sync <time spec>
-      Optionally specify the maximum allowable sync interval.
-      Sites exceeding the limit will be considered 'old'.
-      The default 'max_sync' is '2d' (2 days).
+       Before the program is started, %TIMEOUT% and %URL% are substituted
+       with the proper timeout and url values.
 
-  no_randomize
-      With a low probablility, mirmon probes mirrors that would
-      otherwise not be probed. In the long run, this balances
-      the number of mirror probes over the hourly mirmon runs.
-      Specifically, if there are N mirrors in the list and some
-      mirmon run would probe K sites, on average (N-K)/N extra
-      sites will be probed.
+       Here it is assumed that each hour the root server writes a timestamp
+       in /path/to/archive/TIME, for instance with a crontab entry like
 
-      If you don't want this behaviour, use 'no_randomize'.
+         42 * * * * perl -e ’printf "%s\n", time’ > /path/to/archive/TIME
 
-  no_add_slash
-      If the url part of a line in the mirror_list doesn't end
-      in a slash ('/'), mirmon adds a slash and issues a warning
-      unless it is in quiet mode.
+       Mirmon reads one line of output from the probe and interprets the
+       first word on that line as a timestamp ; for example :
 
-      If you don't want this behaviour, use 'no_add_slash'.
+         1043625600
+         1043625600 Mon Jan 27 00:00:00 2003
+         1043625600 www.apache.org Mon Jan 27 00:00:00 2003
 
-  list_style plain|apache
-      Optionally specify the format ('plain' or 'apache') of the
-      mirror-list. See the description of 'mirror_list' above.
-      The default list_style is 'plain'.
+       Mirmon is distributed with a program "probe" that handles ftp, http
+       and rsync urls.
 
-  site_url <site> <url>
-      Optionally specify a substitute url for a site. When access to
-      a site is restricted (in Australia, for instance), another
-      (sometimes secret) url can be used to probe the site. The <site>
-      of an url is the part between '://' and the first '/'.
+       ssttaattee _f_i_l_e_-_n_a_m_e
 
-  env <key> <value>
-      Optionally specify an environment variable.
+       Specify where the file containing the state is written.
 
-  include <file name>
-      Optionally specify a file to include. The specified file is processed
-      'in situ'. After the specified file is read and processed, config
-      processing is resumed in the file where the 'include' was encountered.
-      The 'include' depth is unlimited. However, it is a fatal error to
-      include a file twice under the same name.
+       The program reads this file on startup and writes the file when mir-
+       rors are probed (-get is specified).
 
-  show
-      When the config processor encounters the 'show' command, it
-      dumps the content of the current config to standout, if option
-      -v is specified. This is intented for debugging.
+       ccoouunnttrriieess _f_i_l_e_-_n_a_m_e
 
-  exit
-      When the config processor encounters the 'exit' command, it
-      terminates the program. This is intented for debugging.
+       Specify the file containing the country codes; The file should contain
+       lines like
 
-STATE FILE FORMAT
-      The state file consists of lines; one line per site.
-      Each line consists of white space separated fields.
-      The seven fields are :
+         us - united states
+         nl - netherlands
 
-  field 1 : url
-      The url as given in the mirror list.
+       The mirmon package contains a recent ISO list.
 
-  field 2 : age
-      The age of the site, or 'undef' if no probe was ever successful.
+CCOONNFFIIGG FFIILLEE :: ooppttiioonnaall eennttrriieess
+       mmaaxx__pprroobbeess _n_u_m_b_e_r
 
-  field 3 : status last probe
-      The status of the last probe.
+       Optionally specify the number of parallel probes (default 25).
 
-  field 4 : time last succesful probe
-      The timestamp of the last succesful probe or 'undef'
-      if the site was never successfully probed.
+       ttiimmeeoouutt _s_e_c_o_n_d_s
 
-  field 5 : probe history
-      The probe history is a list of 's' (for success) and 'f' (for failure)
-      characters indicating the result of the probe. New results are appended
-      whenever the site is probed.
+       Optionally specify the timeout for the probes (default 300).
 
-  field 6 : state history
-      The state history consists of a timestamp, a '-' char, and a list of
-      chars indicating a past status: 's' (fresh), 'b' (oldish), 'f' (old)
-      or 'z' (bad). The timestamp indicates when the state history was last
-      updated. The state history is updated when the state file is updated
-      and the last update of the history state was 24 (or more) hours ago.
-      The status is determined by the site's age and a few configuration
-      parameters (min_sync, max_sync, max_poll).
+       After the last probe is started, the program waits for <timeout> + 10
+       seconds, cleans up and exits.
 
-  field 7 : last probe
-      The timestamp of the last probe.
+       pprroojjeecctt__llooggoo _l_o_g_o
 
-INSTALLATION
-    *
-          The (empty) state file must exist before mirmon runs.
+       Optionally specify (the SRC of the IMG of) a logo to be placed top
+       right on the page.
 
-AUTHOR
-      (c) 2003 Henk P. Penning, Computer Science Department, Utrecht University
-      http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-      mirmon-1.39 - Sat Dec 19 17:25:57 2009 ; henkp
+         project_logo /icons/apache.gif
+         project_logo http://www.apache.org/icons/...
 
+       hhttmm__hheeaadd _h_t_m_l
+
+       Optionally specify some HTML to be placed before </HEAD>.
+
+         htm_head
+           <link REL=StyleSheet HREF="/style.css" TYPE="text/css">
+
+       hhttmm__ttoopp _h_t_m_l
+
+       Optionally specify some HTML to be placed near the top of the page.
+
+         htm_top testing 1, 2, 3
+
+       hhttmm__ffoooott _h_t_m_l
+
+       Optionally specify HTML to be placed near the bottom of the page.
+
+         htm_foot
+           <HR>
+           <A HREF="..."><IMG SRC="..." BORDER=0></A>
+           <HR>
+
+       ppuutt__hhiissttoo ttoopp││bboottttoomm││nnoowwhheerree
+
+       Optionally specify where the age histogram must be placed.  The
+       default is ’top’.
+
+       mmiinn__ppoollll _t_i_m_e_-_s_p_e_c
+
+       For ’min_poll’ see next item. A _t_i_m_e_-_s_p_e_c is a number followed by a
+       unit ’s’ (seconds), or ’m’ (minutes), or ’h’ (hours), or ’d’ (days).
+       For example ’3d’ (three days) or ’36h’ (36 hours).
+
+       mmaaxx__ppoollll _t_i_m_e_-_s_p_e_c
+
+       Optionally specify the maximum probe interval. When the program is
+       called with option ’-get update’, all sites are probed which are :
+
+       * new
+           the site appears in the list, but there is no known state
+
+       * bad
+           the last probe of the site was unsuccessful
+
+       * old
+           the last probe was more than ’max_poll’ ago.
+
+       Sites are not probed if the last probe was less than ’min_poll’ ago.
+       So, if you specify
+
+         min_poll 4h
+         max_poll 12h
+
+       the ’reachable’ sites are probed twice daily and the ’unreachable’
+       sites are probed at most six times a day.
+
+       The default ’min_poll’ is ’1h’ (1 hour).  The default ’max_poll’ is
+       ’4h’ (4 hours).
+
+       mmiinn__ssyynncc _t_i_m_e_-_s_p_e_c
+
+       Optionally specify how often the mirrors are required to make an
+       update.
+
+       The default ’min_sync’ is ’1d’ (1 day).
+
+       mmaaxx__ssyynncc _t_i_m_e_-_s_p_e_c
+
+       Optionally specify the maximum allowable sync interval.
+
+       Sites exceeding the limit will be considered ’old’.  The default
+       ’max_sync’ is ’2d’ (2 days).
+
+       nnoo__rraannddoommiizzee
+
+       With a low probablility, mirmon probes mirrors that would otherwise
+       not be probed. In the long run, this balances the number of mirror
+       probes over the hourly mirmon runs.  Specifically, if there are N mir-
+       rors in the list and some mirmon run would probe K sites, on average
+       1+(N-K)/100 extra sites will be probed.
+
+       If you don’t want this behaviour, use nnoo__rraannddoommiizzee.
+
+       nnoo__aadddd__ssllaasshh
+
+       If the url part of a line in the mirror_list doesn’t end in a slash
+       (’/’), mirmon adds a slash and issues a warning unless it is in quiet
+       mode.
+
+       If you don’t want this behaviour, use nnoo__aadddd__ssllaasshh.
+
+       lliisstt__ssttyyllee ppllaaiinn││aappaacchhee
+
+       Optionally specify the format (’plain’ or ’apache’) of the mir-
+       ror-list.
+
+       See the description of ’mirror_list’ above.  The default list_style is
+       ’plain’.
+
+       ssiittee__uurrll _s_i_t_e _u_r_l
+
+       Optionally specify a substitute url for a site.
+
+       When access to a site is restricted (in Australia, for instance),
+       another (sometimes secret) url can be used to probe the site.  The
+       <site> of an url is the part between ’://’ and the first ’/’.
+
+       eennvv _k_e_y _v_a_l_u_e
+
+       Optionally specify an environment variable.
+
+       iinncclluuddee _f_i_l_e_-_n_a_m_e
+
+       Optionally specify a file to include.
+
+       The specified file is processed ’in situ’. After the specified file is
+       read and processed, config processing is resumed in the file where the
+       "include" was encountered.  The include depth is unlimited. However,
+       it is a fatal error to include a file twice under the same name.
+
+       sshhooww
+
+       When the config processor encounters the ’show’ command, it dumps the
+       content of the current config to standout, if option "-v" is speci-
+       fied. This is intented for debugging.
+
+       eexxiitt
+
+       When the config processor encounters the ’exit’ command, it terminates
+       the program. This is intented for debugging.
+
+SSTTAATTEE FFIILLEE FFOORRMMAATT
+       The state file consists of lines; one line per site.  Each line con-
+       sists of white space separated fields.  The seven fields are :
+
+       * field 1 : url
+           The url as given in the mirror list.
+
+       * field 2 : age
+           The mirror’s timestamp found by the last succesful probe, or
+           ’undef’ if no probe was ever successful.
+
+       * field 3 : status last probe
+           The status of the last probe, or ’undef’ if the mirror was never
+           probed.
+
+       * field 4 : time last succesful probe
+           The timestamp of the last succesful probe or ’undef’ if the mirror
+           was never successfully probed.
+
+       * field 5 : probe history
+           The probe history is a list of ’s’ (for success) and ’f’ (for
+           failure) characters indicating the result of the probe. New
+           results are appended whenever the mirror is probed.
+
+       * field 6 : state history
+           The state history consists of a timestamp, a ’-’ char, and a list
+           of chars indicating a past status: ’s’ (fresh), ’b’ (oldish), ’f’
+           (old), ’z’ (bad) or ’x’ (skip).  The timestamp indicates when the
+           state history was last updated.  The current status of the mirror
+           is determined by the mirror’s age and a few configuration parame-
+           ters (min_sync, max_sync, max_poll).  The state history is updated
+           when the mirror is probed.  If the last update of the history was
+           less than 24 hours ago, the last status is replaced by the current
+           status.  If the last update of the history was more than 24 hours
+           ago, the current status is appended to the history.  One or more
+           ’skip’s is inserted, if the timestamp is two or more days old
+           (when mirmon hasn’t run for more than two days).
+
+       * field 7 : last probe
+           The timestamp of the last probe, or ’undef’ if the mirror was
+           never probed.
+
+IINNSSTTAALLLLAATTIIOONN
+       ggeenneerraall
+
+
+       * Note: The (empty) state file must exist before mirmon runs.
+       * The mirmon repository is here :
+             https://subversion.cs.uu.nl/repos/staff.henkp.mirmon/trunk/
+
+       * The mirmon tarball is here :
+             http://people.cs.uu.nl/henkp/mirmon/mirmon.tar.gz
+
+       iinnssttaallllaattiioonn ssuuggggeessttiioonnss
+
+       To install and configure mirmon, take the following steps :
+
+       * First, make the webdir :
+           cd DOCUMENTROOT
+           mkdir mirmon
+
+         For _D_O_C_U_M_E_N_T_R_O_O_T, substitute the full pathname of the document root
+         of your webserver.
+
+       * Check out the mirmon repository :
+           cd /usr/local/src
+           svn checkout REPO mirmon
+
+         where
+
+           REPO = https://subversion.cs.uu.nl/repos/staff.henkp.mirmon/trunk/
+
+         or download the package and unpack it.
+
+       * Chdir to directory mirmon :
+           cd mirmon
+
+       * Create the (empty) state file :
+           touch state.txt
+
+       * Install the icons in the webdir :
+           mkdir DOCUMENTROOT/mirmon/icons
+           cp icons/* DOCUMENTROOT/mirmon/icons
+
+       * Create a mirror list ’mirror_list’ ;
+         Use your favorite editor, or genererate the list from an existing
+         database.
+
+           nl http://archive.cs.uu.nl/your-project/ contact@cs.uu.nl
+           uk http://mirrors.this.org/your-project/ mirrors@this.org
+           us http://mirrors.that.org/your-project/ mirrors@that.org
+
+         The email addresses are optional.
+
+       * Create a mirmon config file ’mirmon.conf’ with your favorite editor.
+           project_name ....
+           project_url  ....
+           mirror_list mirror_list
+           state state.txt
+           countries countries.list
+           web_page DOCUMENTROOT/mirmon/index.html
+           icons /mirmon/icons
+           probe /usr/bin/wget -q -O - -T %TIMEOUT% -t 1 %URL%TIME
+
+         This assumes the project’s timestamp is in file "TIME".
+
+       * If you have rsync urls, change the probe line to :
+           probe perl /usr/local/src/mirmon/probe -t %TIMEOUT% %URL%TIME
+
+       * Run mirmon :
+           perl mirmon -v -get all
+
+         The mirmon report should now be in ’DOCUMENTROOT/mirmon/index.html’
+
+           http://www.your.project.org/mirmon/
+
+       * If/when, at a later date, you want to upgrade mirmon :
+           cd /usr/local/src/mirmon
+           svn status -u
+           svn up
+
+SSEEEE AALLSSOO
+       mirmon.pm(3)
+
+
+AAUUTTHHOORR
+         (c) 2003-2010 Henk P. Penning
+         Computer Science Department, Utrecht University
+         http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
+         mirmon-2.0 - Fri Jan  8 13:34:44 2010 ; henkp
+
+
+
+perl v5.8.5                       2010-01-08                        MIRMON(1)

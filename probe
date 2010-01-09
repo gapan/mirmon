@@ -38,6 +38,10 @@ Usage("Arg count\n") unless @ARGV == 1 ;
 
 my $url = shift ;
 $timeout = $opt{t} if exists $opt{t} ;
+$opt{v} ||= $opt{d} ;
+
+my $opt_v = '' ; $opt_v = '-v' if $opt{v} ;
+my $opt_q = '' ; $opt_q = '-q' if $opt{q} ;
 
 # make a tmp dir for rsync
 
@@ -54,7 +58,7 @@ if ( $url =~ m!^rsync://(.*)$! )
     my $TMP = "$tmp_dir/$dst" ;
     $src =~ s!/!::! ;
     unlink $TMP ; # ignore status
-    my $cmd = "$RSYNC --no-motd --timeout $timeout $src $TMP" ;
+    my $cmd = "$RSYNC $opt_v $opt_q --no-motd --timeout $timeout $src $TMP" ;
     Warn sprintf "'%s'\n", $cmd if $opt{d} ;
     system $cmd ;
     if ( open TMP, $TMP )
@@ -63,4 +67,10 @@ if ( $url =~ m!^rsync://(.*)$! )
       { Warn "can't open $TMP" ; }
   }
 else
-  { print system "$WGET -O - -q -t 1 -T $timeout $url" ; }
+  { my $cmd = "$WGET -O - $opt_v $opt_q -t 1 -T $timeout $url |" ;
+    Warn sprintf "'%s'\n", $cmd if $opt{d} ;
+    if ( open CMD, $cmd )
+      { print <CMD> ; close CMD ; }
+    else
+      { Warn "can't popen $cmd ($!)" ; }
+  }
