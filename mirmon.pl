@@ -12,7 +12,7 @@ use IO::Pipe ;
 use IO::Select ;
 use Net::hostent ;
 
-my $VERSION = Base::Version . ' - Fri Jan  8 13:34:44 2010 - henkp' ;
+my $VERSION = Base::Version . ' - Thu Jan 28 18:42:13 2010 - henkp' ;
 my $DEF_CNF = join ', ', Mirmon -> config_list ;
 my $TIMEOUT = Base::DEF_TIMEOUT ;
 
@@ -27,8 +27,8 @@ option get : 'all'    : probe all sites
 option c   : configuration file ; default search :
              ( $DEF_CNF )
 -------------------------------------------------------------------
-Documentation : the program contains 'pod' style documentation.
-$VERSION
+Mirmon normally only reports errors and changes in the mirror list.
+This is $VERSION.
 -------------------------------------------------------------------
 USAGE
 sub Usage { die "$_[0]$Usage" ; }
@@ -48,6 +48,8 @@ Usage '' unless GetOptions ( \%opt, qw(v q t=i get=s c=s version) ) ;
 Usage "Arg count\n" unless @ARGV == 0 ;
 
 if ( $opt{version} ) { printf "%s\n", Base::version () ; exit ; }
+
+$opt{v} ||= $opt{d} ;
 
 my $get = $opt{get} ;
 if ( $get and ! Base::is_get_opt ( $get ) )
@@ -84,14 +86,14 @@ mirmon - monitor the state of mirrors
   option c   : configuration file ; default list :
                ./mirmon.conf $HOME/.mirmon.conf /etc/mirmon.conf
   -------------------------------------------------------------------
-  Documentation : the program contains 'pod' style documentation.
+  Mirmon normally only reports errors and changes in the mirror list.
   -------------------------------------------------------------------
 
 =head1 USAGE
 
 The program is intended to be run by cron every hour.
 
-  42 * * * * perl /path/to/mirmon -q -get update
+  42 * * * * perl /path/to/mirmon -get update
 
 It quietly probes a subset of the sites in a given list,
 writes the results in the 'state' file and generates a web page
@@ -221,7 +223,19 @@ Specify where the html report page is written.
 
 =head2 icons I<directory-name>
 
-Specify the directory where the icons can be found.
+Specify the directory where the icons can be found,
+relative to the I<web_page>, or relative to the
+DOCUMENTROOT of the web server.
+
+If/when the I<web_page> lives in directory C<.../mirmon/> and
+the icons live in directory C<.../mirmon/icons/>,
+specify
+
+  icons icons
+
+If/when the icons live in C</path/to/DOCUMENTROOT/icons/mirmon/>, specify
+
+  icons /icons/mirmon
 
 =head2 probe I<program + arguments>
 
@@ -367,12 +381,16 @@ The default 'max_sync' is '2d' (2 days).
 
 =head2 no_randomize
 
-With a low probablility, mirmon probes mirrors that would
-otherwise not be probed. In the long run, this balances
-the number of mirror probes over the hourly mirmon runs.
-Specifically, if there are N mirrors in the list and some
-mirmon run would probe K sites, on average 1+(N-K)/100 extra
-sites will be probed.
+To balance the probe load over the hourly mirmon runs,
+mirmon may probe a few extra randomly choosen mirrors :
+
+=over 4
+
+=item * only if the the number of mirrors to probe is below average,
+
+=item * at most 2% of the mirrors
+
+=back
 
 If you don't want this behaviour, use B<no_randomize>.
 
@@ -534,7 +552,7 @@ or download the package and unpack it.
   mkdir DOCUMENTROOT/mirmon/icons
   cp icons/* DOCUMENTROOT/mirmon/icons
 
-=item * Create a mirror list 'mirror_list' ;
+=item * Create a mirror list C<mirror_list> ;
 
 Use your favorite editor, or genererate the list from an
 existing database.
@@ -545,8 +563,9 @@ existing database.
 
 The email addresses are optional.
 
-=item * Create a mirmon config file 'mirmon.conf' with your favorite editor.
+=item * Create a mirmon config file C<mirmon.conf> with your favorite editor.
 
+  # lines must start in the first column ; no leading white space
   project_name ....
   project_url  ....
   mirror_list mirror_list
@@ -601,7 +620,7 @@ mirmon.pm(3)
   <A HREF="http://www.cs.uu.nl/">Computer Science Department</A>,
   <A HREF="http://www.uu.nl/">Utrecht University</A>
   <BR>
-  mirmon-2.0 - Fri Jan  8 13:34:44 2010 ; henkp
+  mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
 
 =end html
 
@@ -610,7 +629,7 @@ mirmon.pm(3)
   (c) 2003-2010 Henk P. Penning
   Computer Science Department, Utrecht University
   http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.0 - Fri Jan  8 13:34:44 2010 ; henkp
+  mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
 
 =end man
 
@@ -619,7 +638,7 @@ mirmon.pm(3)
   (c) 2003-2010 Henk P. Penning
   Computer Science Department, Utrecht University
   http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.0 - Fri Jan  8 13:34:44 2010 ; henkp
+  mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
 
 =end text
 

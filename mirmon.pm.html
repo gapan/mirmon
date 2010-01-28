@@ -72,12 +72,18 @@ Related objects (config, state) are created and initialised.
 <dt><strong><a name="item_verbosity">verbosity</a></strong><br />
 </dt>
 <dd>
+Mirmon always reports errors. Normally it only reports
+changes (inserts/deletes) found in the mirror_list ;
+in <em>quiet</em> mode, it doesn't. In <em>verbose</em> mode, it
+reports progress: the startup and finishing of probes.
+</dd>
+<dd>
 <pre>
   Mirmon::verbose ( [ $bool ] ) # get/set verbose
   Mirmon::quiet   ( [ $bool ] ) # get/set quiet
   Mirmon::debug   ( [ $bool ] ) # get/set debug</pre>
 </dd>
-</dl>
+<p></p></dl>
 <p>
 </p>
 <hr />
@@ -94,7 +100,7 @@ Returns Mirmon's Mirmon::Conf object.
 <dd>
 Returns a hashref <code>{ url =&gt; mirror, ... }</code>,
 where <em>url</em> is as specified in the mirror list
-and <em>mirror</em> is a Mirmon::Conf object.
+and <em>mirror</em> is a Mirmon::Mirror object.
 </dd>
 <p></p>
 <dt><strong><a name="item_regions"><strong>regions</strong></a></strong><br />
@@ -106,13 +112,13 @@ Returns a hashref <code>{ country_code =&gt; country_name, ... }</code>.
 <dt><strong><a name="item_config_list"><strong>config_list</strong></a></strong><br />
 </dt>
 <dd>
-Returns the default list of possible config files.
+Returns the list of default locations for config files.
 </dd>
 <p></p>
 <dt><strong><a name="item_get_dates"><strong>get_dates ( $get )</strong></a></strong><br />
 </dt>
 <dd>
-Probes all mirrors (if $get == 'all') or a subset (if $get == 'update').
+Probes all mirrors if $get is <code>all</code> ; or a subset if $get is <code>update</code>.
 </dd>
 <p></p></dl>
 <p>
@@ -272,13 +278,16 @@ Returns the mirror's country code as specified in the mirror list.
 </dt>
 <dd>
 Start a probe for the mirror in non-blocking mode ;
-returns the associated file handle.
+returns the associated (IO::Handle) file handle.
+The caller must maintain an association between
+the handles and the mirror objects.
 </dd>
 <p></p>
 <dt><strong><a name="item_finish_probe"><strong>finish_probe ( $handle )</strong></a></strong><br />
 </dt>
 <dd>
-Sets the handle to blocking IO ; reads a result from the handle,
+Sets the (IO::Handle) <strong>$handle</strong> to blocking IO ;
+reads a result from the handle,
 and updates the state of the mirror.
 </dd>
 <p></p></dl>
@@ -295,7 +304,7 @@ and updates the state of the mirror.
   <A HREF="http://www.cs.uu.nl/">Computer Science Department</A>,
   <A HREF="http://www.uu.nl/">Utrecht University</A>
   <BR>
-  mirmon-2.0 - Fri Jan  8 13:34:44 2010 ; henkp
+  mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
 </body>
 
 </html>

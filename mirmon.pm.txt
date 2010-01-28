@@ -31,6 +31,11 @@ MMiirrmmoonn ccllaassss mmeetthhooddss
            objects (config, state) are created and initialised.
 
        verbosity
+           Mirmon always reports errors. Normally it only reports changes
+           (inserts/deletes) found in the mirror_list ; in _q_u_i_e_t mode, it
+           doesn’t. In _v_e_r_b_o_s_e mode, it reports progress: the startup and
+           finishing of probes.
+
              Mirmon::verbose ( [ $bool ] ) # get/set verbose
              Mirmon::quiet   ( [ $bool ] ) # get/set quiet
              Mirmon::debug   ( [ $bool ] ) # get/set debug
@@ -41,17 +46,17 @@ MMiirrmmoonn oobbjjeecctt mmeetthhooddss
 
        ssttaattee
            Returns a hashref "{ url => mirror, ... }", where _u_r_l is as speci-
-           fied in the mirror list and _m_i_r_r_o_r is a Mirmon::Conf object.
+           fied in the mirror list and _m_i_r_r_o_r is a Mirmon::Mirror object.
 
        rreeggiioonnss
            Returns a hashref "{ country_code => country_name, ... }".
 
        ccoonnffiigg__lliisstt
-           Returns the default list of possible config files.
+           Returns the list of default locations for config files.
 
        ggeett__ddaatteess (( $$ggeett ))
-           Probes all mirrors (if $get == ’all’) or a subset (if $get ==
-           ’update’).
+           Probes all mirrors if $get is "all" ; or a subset if $get is
+           "update".
 
 MMiirrmmoonn::::CCoonnff oobbjjeecctt mmeetthhooddss
        A Mirmon::Conf object represents a mirmon conguration.  It is normaly
@@ -148,11 +153,12 @@ MMiirrmmoonn::::MMiirrrroorr oobbjjeecctt mmeetthhoodd
 
        ssttaarrtt__pprroobbee
            Start a probe for the mirror in non-blocking mode ; returns the
-           associated file handle.
+           associated (IO::Handle) file handle.  The caller must maintain an
+           association between the handles and the mirror objects.
 
        ffiinniisshh__pprroobbee (( $$hhaannddllee ))
-           Sets the handle to blocking IO ; reads a result from the handle,
-           and updates the state of the mirror.
+           Sets the (IO::Handle) $$hhaannddllee to blocking IO ; reads a result from
+           the handle, and updates the state of the mirror.
 
 SSEEEE AALLSSOO
        mirmon(1)
@@ -162,8 +168,8 @@ AAUUTTHHOORR
          (c) 2003-2010 Henk P. Penning
          Computer Science Department, Utrecht University
          http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-         mirmon-2.0 - Fri Jan  8 13:34:44 2010 ; henkp
+         mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
 
 
 
-perl v5.8.5                       2010-01-08                        Mirmon(3)
+perl v5.8.5                       2010-01-28                        Mirmon(3)

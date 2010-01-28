@@ -1,6 +1,16 @@
 All versions of mirmon use the same state file format, config file format
 and icon set. You can upgrade safely by just replacing program 'mirmon'.
 
+--- mirmon 2.1 -- 28 jan 2010 ----------------------------------------
+
+o the algoritm to balance the probe load over the hourly mirmon runs
+  is improved ; from completely skewed to balanced takes some 5 days.
+
+o mirmon only reports changes in the mirror_list (inserts and deletes)
+  unless in quiet mode ; option -v now shows progress when probing.
+
+o added some documentation ; fixed some doc bugs.
+
 --- mirmon 2.0 -- 9 jan 2010 ----------------------------------------
 
 o The code was completely reorganized ; hence the bump in the

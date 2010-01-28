@@ -98,7 +98,7 @@
   option c   : configuration file ; default list :
                ./mirmon.conf $HOME/.mirmon.conf /etc/mirmon.conf
   -------------------------------------------------------------------
-  Documentation : the program contains 'pod' style documentation.
+  Mirmon normally only reports errors and changes in the mirror list.
   -------------------------------------------------------------------</pre>
 <p>
 </p>
@@ -106,7 +106,7 @@
 <h1><a name="usage">USAGE</a></h1>
 <p>The program is intended to be run by cron every hour.</p>
 <pre>
-  42 * * * * perl /path/to/mirmon -q -get update</pre>
+  42 * * * * perl /path/to/mirmon -get update</pre>
 <p>It quietly probes a subset of the sites in a given list,
 writes the results in the 'state' file and generates a web page
 with the results. The subset contains the sites that are new, bad
@@ -227,7 +227,17 @@ The default style is 'plain'.</p>
 <p>
 </p>
 <h2><a name="icons_directoryname">icons <em>directory-name</em></a></h2>
-<p>Specify the directory where the icons can be found.</p>
+<p>Specify the directory where the icons can be found,
+relative to the <em>web_page</em>, or relative to the
+DOCUMENTROOT of the web server.</p>
+<p>If/when the <em>web_page</em> lives in directory <code>.../mirmon/</code> and
+the icons live in directory <code>.../mirmon/icons/</code>,
+specify</p>
+<pre>
+  icons icons</pre>
+<p>If/when the icons live in <code>/path/to/DOCUMENTROOT/icons/mirmon/</code>, specify</p>
+<pre>
+  icons /icons/mirmon</pre>
 <p>
 </p>
 <h2><a name="probe_program___arguments">probe <em>program + arguments</em></a></h2>
@@ -360,12 +370,14 @@ The default 'max_sync' is '2d' (2 days).</p>
 <p>
 </p>
 <h2><a name="no_randomize">no_randomize</a></h2>
-<p>With a low probablility, mirmon probes mirrors that would
-otherwise not be probed. In the long run, this balances
-the number of mirror probes over the hourly mirmon runs.
-Specifically, if there are N mirrors in the list and some
-mirmon run would probe K sites, on average 1+(N-K)/100 extra
-sites will be probed.</p>
+<p>To balance the probe load over the hourly mirmon runs,
+mirmon may probe a few extra randomly choosen mirrors :</p>
+<ul>
+<li><strong><a name="item_only_if_the_the_number_of_mirrors_to_probe_is_belo">only if the the number of mirrors to probe is below average,</a></strong><br />
+</li>
+<li><strong><a name="item_at_most_2_25_of_the_mirrors">at most 2% of the mirrors</a></strong><br />
+</li>
+</ul>
 <p>If you don't want this behaviour, use <strong>no_randomize</strong>.</p>
 <p>
 </p>
@@ -516,7 +528,7 @@ of the document root of your webserver.</p>
 <pre>
   mkdir DOCUMENTROOT/mirmon/icons
   cp icons/* DOCUMENTROOT/mirmon/icons</pre>
-<li><strong><a name="item_create_a_mirror_list__27mirror_list_27__3b">Create a mirror list 'mirror_list' ;</a></strong><br />
+<li><strong><a name="item_create_a_mirror_list_mirror_list__3b">Create a mirror list <code>mirror_list</code> ;</a></strong><br />
 </li>
 Use your favorite editor, or genererate the list from an
 existing database.
@@ -526,9 +538,10 @@ existing database.
   us <a href="http://mirrors.that.org/your-project/">http://mirrors.that.org/your-project/</a> mirrors@that.org</pre>
 <p>The email addresses are optional.</p>
 <p></p>
-<li><strong><a name="item_create_a_mirmon_config_file__27mirmon_2econf_27_wi">Create a mirmon config file 'mirmon.conf' with your favorite editor.</a></strong><br />
+<li><strong><a name="item_create_a_mirmon_config_file_mirmon_2econf_with_you">Create a mirmon config file <code>mirmon.conf</code> with your favorite editor.</a></strong><br />
 </li>
 <pre>
+  # lines must start in the first column ; no leading white space
   project_name ....
   project_url  ....
   mirror_list mirror_list
@@ -569,7 +582,7 @@ existing database.
   <A HREF="http://www.cs.uu.nl/">Computer Science Department</A>,
   <A HREF="http://www.uu.nl/">Utrecht University</A>
   <BR>
-  mirmon-2.0 - Fri Jan  8 13:34:44 2010 ; henkp
+  mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
 </body>
 
 </html>

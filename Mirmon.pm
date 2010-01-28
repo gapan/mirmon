@@ -2,8 +2,7 @@
 
 # Copyright (c) 2003 Henk Penning, all rights reserved.
 # penning@cs.uu.nl, http://www.cs.uu.nl/staff/henkp.html
-# Version 1.1 was donated to the Apache Software Foundation 2003 Jan 28
-# $Id: mirmon,v 1.38 2007/08/18 15:00:07 henkp Exp henkp $
+# Version 1.1 was donated to the Apache Software Foundation 2003 Jan 28.
 # Permission is hereby granted, free of charge, to any person obtaining a
 # copy of this software and associated documentation files (the "Software"),
 # to deal in the Software without restriction, including without limitation
@@ -29,7 +28,7 @@
 use strict ;
 
 our $PRG = 'mirmon' ;
-our $VER = "2.0" ;
+our $VER = "2.1" ;
 
 our $DEF_TIMEOUT = 300 ;
 our $HIST        = 14 ;
@@ -251,7 +250,7 @@ sub get_state
           { my $apache_type ;
             ( $apache_type, $reg, $url, $mail ) = split ' ', $line ;
             unless (  defined $APA_TYPES { $apache_type } )
-              { print "*** strange type : $apache_type\n"
+              { print "*** strange type in $url ($apache_type)\n"
                   unless Mirmon::quiet ;
                 next ;
               }
@@ -265,7 +264,7 @@ sub get_state
         $in_list { $url } ++ ;
 
         unless ( exists $res -> { $url } )
-          { printf "*** added to list %s\n", $url ;
+          { printf "*** added to list %s\n", $url unless Mirmon::quiet ;
             $res -> { $url } = Mirmon::Mirror -> init ( $self, $url ) ;
           }
         my $mirror = $res -> { $url } ;
@@ -277,7 +276,7 @@ sub get_state
     for my $url ( sort keys %$res )
       { # printf "%s\n", $res -> { $url } -> state ;
         unless ( exists $in_list { $url } )
-          { printf "*** removed from list %s\n", $url ;
+          { printf "*** removed from list %s\n", $url unless Mirmon::quiet ;
             delete $res -> { $url } ;
           }
       }
@@ -324,35 +323,59 @@ sub get_dates
     my $PAR  = $conf -> max_probes ;
     my %m4h  = () ;
     my @QUE  = () ;
+    my @NOQ  = () ;
     my $GET = IO::Select -> new () ;
 
-    my $cnt = scalar keys %$state ;
-    my $pick = 1 + int ( $cnt / 100 ) ;
-    my $picked = 0 ;
+    my $cnt = 0 ;
+    my $nok = 0 ;
 
     for my $url ( sort keys %$state )
       { my $mirror = $state -> { $url } ;
+        $cnt ++ if $mirror -> last_status eq 'ok' ;
         if ( $get eq 'all' or $mirror -> last_probe eq 'undef' )
           { push @QUE, $mirror ; }
         elsif ( $get eq 'update' )
           { my $stat = $mirror -> last_status ;
             my $vrfy = $mirror -> last_ok_probe ;
             my $lprb = $mirror -> last_probe ;
-            if ( aprx_le $lprb, $^T - s4tim $conf -> min_poll
-             and ( $stat ne 'ok'
-                or aprx_le $vrfy, $^T - s4tim $conf -> max_poll
-                 )
-               )
-              { push @QUE, $mirror ; }
-            elsif ( $conf -> randomize and rand $cnt < $pick )
-              { push @QUE, $mirror ; $picked ++ ; }
+            if ( aprx_le $lprb, $^T - s4tim $conf -> min_poll )
+              { if ( $stat ne 'ok' )
+                  { push @QUE, $mirror ; $nok ++ ; }
+                elsif ( aprx_le $vrfy, $^T - s4tim $conf -> max_poll )
+                  { push @QUE, $mirror ; }
+                else
+                  { push @NOQ, $mirror ; }
+              }
           }
         else
           { die "unknown opt_get '$get'" ; }
       }
 
-    printf "queue %d, pick %d, picked %d\n", scalar @QUE, $pick, $picked
-      if Mirmon::verbose ;
+    if ( Mirmon::verbose )
+      { my $que = scalar @QUE ; my $noq = scalar @NOQ ;
+        printf "ok mirrors %d, queued %d, not queued %d, ok %d, nok %d\n"
+          , $cnt, $que, $noq, $que - $nok, $nok
+      }
+
+    if ( $conf -> randomize )
+      { my $hrs  = int ( ( s4tim $conf -> max_poll ) / 60 / 60 + 0.5 ) ;
+        my $avg  = int ( $cnt / $hrs + 0.5 ) ;
+        my $prc  = ( scalar keys %$state ) / 50 ;
+        my $flr  = int $prc ;
+        my $extras = $flr + ( rand 1 < ( $prc - $flr ) ) ;
+        my $picked = 0 ;
+
+        while ( @QUE < $avg + $nok and @NOQ and $picked < $extras )
+          { my $idx = int rand @NOQ ;
+            push @QUE, $NOQ [ $idx ] ;
+            $NOQ [ $idx ] = $NOQ [ $#NOQ ] ;
+            pop @NOQ ;
+            $picked ++ ;
+          }
+
+        printf "avg mirrors/hr %d, max extras %d, picked %d ; queued %s\n"
+          , $avg, $extras, $picked, scalar @QUE if Mirmon::verbose ;
+      }
 
     while ( @QUE )
       { my $started = 0 ;
@@ -375,7 +398,8 @@ sub get_dates
             if Mirmon::verbose ;
 
         for my $handle ( @can_read )
-          { $GET -> remove ( $handle ) ;
+          { # order is important ; wget's hang if/when actions are reversed
+            $GET -> remove ( $handle ) ;
             $m4h { $handle } -> finish_probe ( $handle ) ;
           }
 
@@ -1482,6 +1506,11 @@ Related objects (config, state) are created and initialised.
 
 =item verbosity
 
+Mirmon always reports errors. Normally it only reports
+changes (inserts/deletes) found in the mirror_list ;
+in I<quiet> mode, it doesn't. In I<verbose> mode, it
+reports progress: the startup and finishing of probes.
+
   Mirmon::verbose ( [ $bool ] ) # get/set verbose
   Mirmon::quiet   ( [ $bool ] ) # get/set quiet
   Mirmon::debug   ( [ $bool ] ) # get/set debug
@@ -1500,7 +1529,7 @@ Returns Mirmon's Mirmon::Conf object.
 
 Returns a hashref C<< { url => mirror, ... } >>,
 where I<url> is as specified in the mirror list
-and I<mirror> is a Mirmon::Conf object.
+and I<mirror> is a Mirmon::Mirror object.
 
 =item B<regions>
 
@@ -1508,11 +1537,11 @@ Returns a hashref C<< { country_code =E<gt> country_name, ... } >>.
 
 =item B<config_list>
 
-Returns the default list of possible config files.
+Returns the list of default locations for config files.
 
 =item B<get_dates ( $get )>
 
-Probes all mirrors (if $get == 'all') or a subset (if $get == 'update').
+Probes all mirrors if $get is C<all> ; or a subset if $get is C<update>.
 
 =back
 
@@ -1641,11 +1670,14 @@ Returns the mirror's country code as specified in the mirror list.
 =item B<start_probe>
 
 Start a probe for the mirror in non-blocking mode ;
-returns the associated file handle.
+returns the associated (IO::Handle) file handle.
+The caller must maintain an association between
+the handles and the mirror objects.
 
 =item B<finish_probe ( $handle )>
 
-Sets the handle to blocking IO ; reads a result from the handle,
+Sets the (IO::Handle) B<$handle> to blocking IO ;
+reads a result from the handle,
 and updates the state of the mirror.
 
 =back
@@ -1673,7 +1705,7 @@ mirmon(1)
   <A HREF="http://www.cs.uu.nl/">Computer Science Department</A>,
   <A HREF="http://www.uu.nl/">Utrecht University</A>
   <BR>
-  mirmon-2.0 - Fri Jan  8 13:34:44 2010 ; henkp
+  mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
 
 =end html
 
@@ -1682,7 +1714,7 @@ mirmon(1)
   (c) 2003-2010 Henk P. Penning
   Computer Science Department, Utrecht University
   http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.0 - Fri Jan  8 13:34:44 2010 ; henkp
+  mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
 
 =end man
 
@@ -1691,7 +1723,7 @@ mirmon(1)
   (c) 2003-2010 Henk P. Penning
   Computer Science Department, Utrecht University
   http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.0 - Fri Jan  8 13:34:44 2010 ; henkp
+  mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
 
 =end text
 

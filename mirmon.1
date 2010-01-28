@@ -129,7 +129,7 @@
 .\" ========================================================================
 .\"
 .IX Title "MIRMON 1"
-.TH MIRMON 1 "2010-01-08" "perl v5.8.5" "User Contributed Perl Documentation"
+.TH MIRMON 1 "2010-01-28" "perl v5.8.5" "User Contributed Perl Documentation"
 .SH "NAME"
 mirmon \- monitor the state of mirrors
 .SH "SYNOPSIS"
@@ -148,7 +148,7 @@ mirmon \- monitor the state of mirrors
 \&  option c   : configuration file ; default list :
 \&               ./mirmon.conf $HOME/.mirmon.conf /etc/mirmon.conf
 \&  -------------------------------------------------------------------
-\&  Documentation : the program contains 'pod' style documentation.
+\&  Mirmon normally only reports errors and changes in the mirror list.
 \&  -------------------------------------------------------------------
 .Ve
 .SH "USAGE"
@@ -156,7 +156,7 @@ mirmon \- monitor the state of mirrors
 The program is intended to be run by cron every hour.
 .PP
 .Vb 1
-\&  42 * * * * perl /path/to/mirmon -q -get update
+\&  42 * * * * perl /path/to/mirmon -get update
 .Ve
 .PP
 It quietly probes a subset of the sites in a given list,
@@ -288,7 +288,23 @@ The default style is 'plain'.
 Specify where the html report page is written.
 .Sh "icons \fIdirectory-name\fP"
 .IX Subsection "icons directory-name"
-Specify the directory where the icons can be found.
+Specify the directory where the icons can be found,
+relative to the \fIweb_page\fR, or relative to the
+\&\s-1DOCUMENTROOT\s0 of the web server.
+.PP
+If/when the \fIweb_page\fR lives in directory \f(CW\*(C`.../mirmon/\*(C'\fR and
+the icons live in directory \f(CW\*(C`.../mirmon/icons/\*(C'\fR,
+specify
+.PP
+.Vb 1
+\&  icons icons
+.Ve
+.PP
+If/when the icons live in \f(CW\*(C`/path/to/DOCUMENTROOT/icons/mirmon/\*(C'\fR, specify
+.PP
+.Vb 1
+\&  icons /icons/mirmon
+.Ve
 .Sh "probe \fIprogram + arguments\fP"
 .IX Subsection "probe program + arguments"
 Specify the program+args to probe the mirrors. Example:
@@ -430,12 +446,14 @@ Sites exceeding the limit will be considered 'old'.
 The default 'max_sync' is '2d' (2 days).
 .Sh "no_randomize"
 .IX Subsection "no_randomize"
-With a low probablility, mirmon probes mirrors that would
-otherwise not be probed. In the long run, this balances
-the number of mirror probes over the hourly mirmon runs.
-Specifically, if there are N mirrors in the list and some
-mirmon run would probe K sites, on average 1+(N\-K)/100 extra
-sites will be probed.
+To balance the probe load over the hourly mirmon runs,
+mirmon may probe a few extra randomly choosen mirrors :
+.IP "* only if the the number of mirrors to probe is below average," 4
+.IX Item "only if the the number of mirrors to probe is below average,"
+.PD 0
+.IP "* at most 2% of the mirrors" 4
+.IX Item "at most 2% of the mirrors"
+.PD
 .PP
 If you don't want this behaviour, use \fBno_randomize\fR.
 .Sh "no_add_slash"
@@ -581,8 +599,9 @@ or download the package and unpack it.
 \&  mkdir DOCUMENTROOT/mirmon/icons
 \&  cp icons/* DOCUMENTROOT/mirmon/icons
 .Ve
-.IP "* Create a mirror list 'mirror_list' ;" 2
-.IX Item "Create a mirror list 'mirror_list' ;"
+.ie n .IP "* Create a mirror list ""mirror_list"" ;" 2
+.el .IP "* Create a mirror list \f(CWmirror_list\fR ;" 2
+.IX Item "Create a mirror list mirror_list ;"
 Use your favorite editor, or genererate the list from an
 existing database.
 .Sp
@@ -593,9 +612,11 @@ existing database.
 .Ve
 .Sp
 The email addresses are optional.
-.IP "* Create a mirmon config file 'mirmon.conf' with your favorite editor." 2
-.IX Item "Create a mirmon config file 'mirmon.conf' with your favorite editor."
-.Vb 8
+.ie n .IP "* Create a mirmon config file ""mirmon.conf"" with your favorite editor." 2
+.el .IP "* Create a mirmon config file \f(CWmirmon.conf\fR with your favorite editor." 2
+.IX Item "Create a mirmon config file mirmon.conf with your favorite editor."
+.Vb 9
+\&  # lines must start in the first column ; no leading white space
 \&  project_name ....
 \&  project_url  ....
 \&  mirror_list mirror_list
@@ -640,5 +661,5 @@ mirmon.pm(3)
 \&  (c) 2003-2010 Henk P. Penning
 \&  Computer Science Department, Utrecht University
 \&  http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-\&  mirmon-2.0 - Fri Jan  8 13:34:44 2010 ; henkp
+\&  mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
 .Ve

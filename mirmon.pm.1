@@ -129,7 +129,7 @@
 .\" ========================================================================
 .\"
 .IX Title "Mirmon 3"
-.TH Mirmon 3 "2010-01-08" "perl v5.8.5" "User Contributed Perl Documentation"
+.TH Mirmon 3 "2010-01-28" "perl v5.8.5" "User Contributed Perl Documentation"
 .SH "NAME"
 Mirmon \- OO interface for mirmon objects
 .SH "SYNOPSIS"
@@ -170,6 +170,11 @@ or (by default) in the default list of possible config files.
 Related objects (config, state) are created and initialised.
 .IP "verbosity" 4
 .IX Item "verbosity"
+Mirmon always reports errors. Normally it only reports
+changes (inserts/deletes) found in the mirror_list ;
+in \fIquiet\fR mode, it doesn't. In \fIverbose\fR mode, it
+reports progress: the startup and finishing of probes.
+.Sp
 .Vb 3
 \&  Mirmon::verbose ( [ $bool ] ) # get/set verbose
 \&  Mirmon::quiet   ( [ $bool ] ) # get/set quiet
@@ -184,17 +189,17 @@ Returns Mirmon's Mirmon::Conf object.
 .IX Item "state"
 Returns a hashref \f(CW\*(C`{ url => mirror, ... }\*(C'\fR,
 where \fIurl\fR is as specified in the mirror list
-and \fImirror\fR is a Mirmon::Conf object.
+and \fImirror\fR is a Mirmon::Mirror object.
 .IP "\fBregions\fR" 4
 .IX Item "regions"
 Returns a hashref \f(CW\*(C`{ country_code => country_name, ... }\*(C'\fR.
 .IP "\fBconfig_list\fR" 4
 .IX Item "config_list"
-Returns the default list of possible config files.
+Returns the list of default locations for config files.
 .ie n .IP "\fBget_dates ( \fB$get\fB )\fR" 4
 .el .IP "\fBget_dates ( \f(CB$get\fB )\fR" 4
 .IX Item "get_dates ( $get )"
-Probes all mirrors (if \f(CW$get\fR == 'all') or a subset (if \f(CW$get\fR == 'update').
+Probes all mirrors if \f(CW$get\fR is \f(CW\*(C`all\*(C'\fR ; or a subset if \f(CW$get\fR is \f(CW\*(C`update\*(C'\fR.
 .SH "Mirmon::Conf object methods"
 .IX Header "Mirmon::Conf object methods"
 A Mirmon::Conf object represents a mirmon conguration.
@@ -291,11 +296,14 @@ Returns the mirror's country code as specified in the mirror list.
 .IP "\fBstart_probe\fR" 4
 .IX Item "start_probe"
 Start a probe for the mirror in non-blocking mode ;
-returns the associated file handle.
+returns the associated (IO::Handle) file handle.
+The caller must maintain an association between
+the handles and the mirror objects.
 .ie n .IP "\fBfinish_probe ( \fB$handle\fB )\fR" 4
 .el .IP "\fBfinish_probe ( \f(CB$handle\fB )\fR" 4
 .IX Item "finish_probe ( $handle )"
-Sets the handle to blocking \s-1IO\s0 ; reads a result from the handle,
+Sets the (IO::Handle) \fB$handle\fR to blocking \s-1IO\s0 ;
+reads a result from the handle,
 and updates the state of the mirror.
 .SH "SEE ALSO"
 .IX Header "SEE ALSO"
@@ -307,5 +315,5 @@ mirmon(1)
 \&  (c) 2003-2010 Henk P. Penning
 \&  Computer Science Department, Utrecht University
 \&  http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-\&  mirmon-2.0 - Fri Jan  8 13:34:44 2010 ; henkp
+\&  mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
 .Ve

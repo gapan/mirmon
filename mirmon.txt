@@ -17,13 +17,13 @@ OOPPTTIIOONNSS
          option c   : configuration file ; default list :
                       ./mirmon.conf $HOME/.mirmon.conf /etc/mirmon.conf
          -------------------------------------------------------------------
-         Documentation : the program contains ’pod’ style documentation.
+         Mirmon normally only reports errors and changes in the mirror list.
          -------------------------------------------------------------------
 
 UUSSAAGGEE
        The program is intended to be run by cron every hour.
 
-         42 * * * * perl /path/to/mirmon -q -get update
+         42 * * * * perl /path/to/mirmon -get update
 
        It quietly probes a subset of the sites in a given list, writes the
        results in the ’state’ file and generates a web page with the results.
@@ -139,7 +139,18 @@ CCOONNFFIIGG FFIILLEE :: rreeqquuiirreedd eennttrriiees
 
        iiccoonnss _d_i_r_e_c_t_o_r_y_-_n_a_m_e
 
-       Specify the directory where the icons can be found.
+       Specify the directory where the icons can be found, relative to the
+       _w_e_b___p_a_g_e, or relative to the DOCUMENTROOT of the web server.
+
+       If/when the _w_e_b___p_a_g_e lives in directory ".../mirmon/" and the icons
+       live in directory ".../mirmon/icons/", specify
+
+         icons icons
+
+       If/when the icons live in "/path/to/DOCUMENTROOT/icons/mirmon/", spec-
+       ify
+
+         icons /icons/mirmon
 
        pprroobbee _p_r_o_g_r_a_m _+ _a_r_g_u_m_e_n_t_s
 
@@ -277,11 +288,11 @@ CCOONNFFIIGG FFIILLEE :: ooppttiioonnaall eennttrriiees
 
        nnoo__rraannddoommiizzee
 
-       With a low probablility, mirmon probes mirrors that would otherwise
-       not be probed. In the long run, this balances the number of mirror
-       probes over the hourly mirmon runs.  Specifically, if there are N mir-
-       rors in the list and some mirmon run would probe K sites, on average
-       1+(N-K)/100 extra sites will be probed.
+       To balance the probe load over the hourly mirmon runs, mirmon may
+       probe a few extra randomly choosen mirrors :
+
+       * only if the the number of mirrors to probe is below average,
+       * at most 2% of the mirrors
 
        If you don’t want this behaviour, use nnoo__rraannddoommiizzee.
 
@@ -417,7 +428,7 @@ IINNSSTTAALLLLAATTIIOONN
            mkdir DOCUMENTROOT/mirmon/icons
            cp icons/* DOCUMENTROOT/mirmon/icons
 
-       * Create a mirror list ’mirror_list’ ;
+       * Create a mirror list "mirror_list" ;
          Use your favorite editor, or genererate the list from an existing
          database.
 
@@ -427,7 +438,8 @@ IINNSSTTAALLLLAATTIIOONN
 
          The email addresses are optional.
 
-       * Create a mirmon config file ’mirmon.conf’ with your favorite editor.
+       * Create a mirmon config file "mirmon.conf" with your favorite editor.
+           # lines must start in the first column ; no leading white space
            project_name ....
            project_url  ....
            mirror_list mirror_list
@@ -462,8 +474,8 @@ AAUUTTHHOORR
          (c) 2003-2010 Henk P. Penning
          Computer Science Department, Utrecht University
          http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-         mirmon-2.0 - Fri Jan  8 13:34:44 2010 ; henkp
+         mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
 
 
 
-perl v5.8.5                       2010-01-08                        MIRMON(1)
+perl v5.8.5                       2010-01-28                        MIRMON(1)
