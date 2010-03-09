@@ -28,7 +28,7 @@
 use strict ;
 
 our $PRG = 'mirmon' ;
-our $VER = "2.1" ;
+our $VER = "2.2" ;
 
 our $DEF_TIMEOUT = 300 ;
 our $HIST        = 14 ;
@@ -1104,30 +1104,28 @@ package Mirmon::Conf ; #############################################
 BEGIN { use base 'Base' ; Base -> import () ; }
 
 our %CNF_defaults =
-  qw( timeout    $DEF_TIMEOUT
-      max_probes 25
-      min_poll   1h
-      max_poll   4h
-      min_sync   1d
-      max_sync   2d
-      list_style plain
-      put_histo  top
-      randomize  1
-      add_slash  1
-    ) ;
-
-$CNF_defaults { htm_top  } = '' ;
-$CNF_defaults { htm_foot } = '' ;
-$CNF_defaults { htm_head } = '' ;
+  ( project_logo => ''
+  , timeout      => $DEF_TIMEOUT
+  , max_probes   => 25
+  , min_poll     => '1h'
+  , max_poll     => '4h'
+  , min_sync     => '1d'
+  , max_sync     => '2d'
+  , list_style   => 'plain'
+  , put_histo    => 'top'
+  , randomize    => 1
+  , add_slash    => 1
+  , htm_top      => ''
+  , htm_foot     => ''
+  , htm_head     => ''
+  ) ;
 
 our @REQ_KEYS =
   qw( web_page state countries mirror_list probe
       project_name project_url icons
     ) ;
-our @OPT_KEYS =
-  qw( project_logo list_style htm_top htm_foot htm_head put_histo) ;
 our %CNF_KEYS ;
-for ( @REQ_KEYS, @OPT_KEYS, keys %CNF_defaults ) { $CNF_KEYS { $_ } ++ ; }
+for ( @REQ_KEYS, keys %CNF_defaults ) { $CNF_KEYS { $_ } ++ ; }
 
 my @LIST_STYLE = qw(plain apache) ;
 my @PUT_HGRAM  = qw(top bottom nowhere) ;
@@ -1705,7 +1703,7 @@ mirmon(1)
   <A HREF="http://www.cs.uu.nl/">Computer Science Department</A>,
   <A HREF="http://www.uu.nl/">Utrecht University</A>
   <BR>
-  mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
+  mirmon-2.2 - Tue Mar  9 20:40:54 2010 ; henkp
 
 =end html
 
@@ -1714,7 +1712,7 @@ mirmon(1)
   (c) 2003-2010 Henk P. Penning
   Computer Science Department, Utrecht University
   http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
+  mirmon-2.2 - Tue Mar  9 20:40:54 2010 ; henkp
 
 =end man
 
@@ -1723,7 +1721,7 @@ mirmon(1)
   (c) 2003-2010 Henk P. Penning
   Computer Science Department, Utrecht University
   http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
+  mirmon-2.2 - Tue Mar  9 20:40:54 2010 ; henkp
 
 =end text
 
@@ -1735,7 +1733,7 @@ use IO::Pipe ;
 use IO::Select ;
 use Net::hostent ;
 
-my $VERSION = Base::Version . ' - Thu Jan 28 18:42:13 2010 - henkp' ;
+my $VERSION = Base::Version . ' - Tue Mar  9 20:40:54 2010 - henkp' ;
 my $DEF_CNF = join ', ', Mirmon -> config_list ;
 my $TIMEOUT = Base::DEF_TIMEOUT ;
 
@@ -2343,7 +2341,7 @@ mirmon.pm(3)
   <A HREF="http://www.cs.uu.nl/">Computer Science Department</A>,
   <A HREF="http://www.uu.nl/">Utrecht University</A>
   <BR>
-  mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
+  mirmon-2.2 - Tue Mar  9 20:40:54 2010 ; henkp
 
 =end html
 
@@ -2352,7 +2350,7 @@ mirmon.pm(3)
   (c) 2003-2010 Henk P. Penning
   Computer Science Department, Utrecht University
   http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
+  mirmon-2.2 - Tue Mar  9 20:40:54 2010 ; henkp
 
 =end man
 
@@ -2361,7 +2359,7 @@ mirmon.pm(3)
   (c) 2003-2010 Henk P. Penning
   Computer Science Department, Utrecht University
   http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.1 - Thu Jan 28 18:42:13 2010 ; henkp
+  mirmon-2.2 - Tue Mar  9 20:40:54 2010 ; henkp
 
 =end text
 
