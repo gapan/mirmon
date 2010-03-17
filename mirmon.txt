@@ -474,8 +474,8 @@ AAUUTTHHOORR
          (c) 2003-2010 Henk P. Penning
          Computer Science Department, Utrecht University
          http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-         mirmon-2.2 - Tue Mar  9 20:40:54 2010 ; henkp
+         mirmon-2.3 - Wed Mar 17 09:29:11 2010 ; henkp
 
 
 
-perl v5.8.5                       2010-03-09                        MIRMON(1)
+perl v5.8.5                       2010-03-17                        MIRMON(1)

@@ -1,6 +1,10 @@
 All versions of mirmon use the same state file format, config file format
 and icon set. You can upgrade safely by just replacing program 'mirmon'.
 
+--- mirmon 2.3 -- 17 march 2010 --------------------------------------
+
+o fixed a bug in the countries-list ; added the required '-'
+
 --- mirmon 2.2 -- 9 march 2010 ---------------------------------------
 
 o fixed a bug in handling of required/optional config keys
