@@ -12,7 +12,7 @@ use IO::Pipe ;
 use IO::Select ;
 use Net::hostent ;
 
-my $VERSION = Base::Version . ' - Wed Mar 17 09:29:11 2010 - henkp' ;
+my $VERSION = Base::Version . ' - Mon Jan 17 18:14:46 2011 - henkp' ;
 my $DEF_CNF = join ', ', Mirmon -> config_list ;
 my $TIMEOUT = Base::DEF_TIMEOUT ;
 
@@ -615,30 +615,30 @@ mirmon.pm(3)
 
 =begin html
 
-  &copy; 2003-2010
+  &copy; 2003-2011
   <A HREF="http://people.cs.uu.nl/henkp/">Henk P. Penning</A>,
   <A HREF="http://www.cs.uu.nl/">Computer Science Department</A>,
   <A HREF="http://www.uu.nl/">Utrecht University</A>
   <BR>
-  mirmon-2.3 - Wed Mar 17 09:29:11 2010 ; henkp
+  mirmon-2.4 - Mon Jan 17 18:14:46 2011 ; henkp
 
 =end html
 
 =begin man
 
-  (c) 2003-2010 Henk P. Penning
+  (c) 2003-2011 Henk P. Penning
   Computer Science Department, Utrecht University
   http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.3 - Wed Mar 17 09:29:11 2010 ; henkp
+  mirmon-2.4 - Mon Jan 17 18:14:46 2011 ; henkp
 
 =end man
 
 =begin text
 
-  (c) 2003-2010 Henk P. Penning
+  (c) 2003-2011 Henk P. Penning
   Computer Science Department, Utrecht University
   http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.3 - Wed Mar 17 09:29:11 2010 ; henkp
+  mirmon-2.4 - Mon Jan 17 18:14:46 2011 ; henkp
 
 =end text
 

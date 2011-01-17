@@ -16,7 +16,7 @@ option q : be quiet
 option d : show debug info
 option t : timeout in seconds (default $timeout)
 argument url :
-  rysnc://host.dom.com/module/file
+  rsync://host.dom.com/module/file
    http://host.dom.com/some/file
     ftp://host.dom.com/some/file
 USAGE
