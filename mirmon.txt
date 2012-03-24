@@ -288,11 +288,10 @@ CCOONNFFIIGG FFIILLEE :: ooppttiioonnaall eennttrriiees
 
        nnoo__rraannddoommiizzee
 
-       To balance the probe load over the hourly mirmon runs, mirmon may
-       probe a few extra randomly choosen mirrors :
-
-       * only if the the number of mirrors to probe is below average,
-       * at most 2% of the mirrors
+       Mirmon tries to balance the probe load over the hourly mirmon runs.
+       If the current run has a below average number of mirrors to probe,
+       mirmon probes a few extra, randomly chosen mirrors, picked from the
+       runs that have the highest load.
 
        If you don’t want this behaviour, use nnoo__rraannddoommiizzee.
 
@@ -471,11 +470,11 @@ SSEEEE AALLSSOO
 
 
 AAUUTTHHOORR
-         (c) 2003-2011 Henk P. Penning
+         (c) 2003-2012 Henk P. Penning
          Computer Science Department, Utrecht University
          http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-         mirmon-2.4 - Mon Jan 17 18:14:46 2011 ; henkp
+         mirmon-2.5 - Sat Mar 24 09:07:39 2012 ; henkp
 
 
 
-perl v5.8.5                       2011-01-17                        MIRMON(1)
+perl v5.8.5                       2012-03-24                        MIRMON(1)

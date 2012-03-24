@@ -370,14 +370,10 @@ The default 'max_sync' is '2d' (2 days).</p>
 <p>
 </p>
 <h2><a name="no_randomize">no_randomize</a></h2>
-<p>To balance the probe load over the hourly mirmon runs,
-mirmon may probe a few extra randomly choosen mirrors :</p>
-<ul>
-<li><strong><a name="item_only_if_the_the_number_of_mirrors_to_probe_is_belo">only if the the number of mirrors to probe is below average,</a></strong><br />
-</li>
-<li><strong><a name="item_at_most_2_25_of_the_mirrors">at most 2% of the mirrors</a></strong><br />
-</li>
-</ul>
+<p>Mirmon tries to balance the probe load over the hourly mirmon runs.
+If the current run has a below average number of mirrors to probe,
+mirmon probes a few extra, randomly chosen mirrors, picked from the
+runs that have the highest load.</p>
 <p>If you don't want this behaviour, use <strong>no_randomize</strong>.</p>
 <p>
 </p>
@@ -577,12 +573,12 @@ existing database.
 </p>
 <hr />
 <h1><a name="author">AUTHOR</a></h1>
-  &copy; 2003-2011
+  &copy; 2003-2012
   <A HREF="http://people.cs.uu.nl/henkp/">Henk P. Penning</A>,
   <A HREF="http://www.cs.uu.nl/">Computer Science Department</A>,
   <A HREF="http://www.uu.nl/">Utrecht University</A>
   <BR>
-  mirmon-2.4 - Mon Jan 17 18:14:46 2011 ; henkp
+  mirmon-2.5 - Sat Mar 24 09:07:39 2012 ; henkp
 </body>
 
 </html>

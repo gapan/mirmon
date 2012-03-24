@@ -12,7 +12,7 @@ use IO::Pipe ;
 use IO::Select ;
 use Net::hostent ;
 
-my $VERSION = Base::Version . ' - Mon Jan 17 18:14:46 2011 - henkp' ;
+my $VERSION = Base::Version . ' - Sat Mar 24 09:07:39 2012 - henkp' ;
 my $DEF_CNF = join ', ', Mirmon -> config_list ;
 my $TIMEOUT = Base::DEF_TIMEOUT ;
 
@@ -381,16 +381,10 @@ The default 'max_sync' is '2d' (2 days).
 
 =head2 no_randomize
 
-To balance the probe load over the hourly mirmon runs,
-mirmon may probe a few extra randomly choosen mirrors :
-
-=over 4
-
-=item * only if the the number of mirrors to probe is below average,
-
-=item * at most 2% of the mirrors
-
-=back
+Mirmon tries to balance the probe load over the hourly mirmon runs.
+If the current run has a below average number of mirrors to probe,
+mirmon probes a few extra, randomly chosen mirrors, picked from the
+runs that have the highest load.
 
 If you don't want this behaviour, use B<no_randomize>.
 
@@ -615,30 +609,30 @@ mirmon.pm(3)
 
 =begin html
 
-  &copy; 2003-2011
+  &copy; 2003-2012
   <A HREF="http://people.cs.uu.nl/henkp/">Henk P. Penning</A>,
   <A HREF="http://www.cs.uu.nl/">Computer Science Department</A>,
   <A HREF="http://www.uu.nl/">Utrecht University</A>
   <BR>
-  mirmon-2.4 - Mon Jan 17 18:14:46 2011 ; henkp
+  mirmon-2.5 - Sat Mar 24 09:07:39 2012 ; henkp
 
 =end html
 
 =begin man
 
-  (c) 2003-2011 Henk P. Penning
+  (c) 2003-2012 Henk P. Penning
   Computer Science Department, Utrecht University
   http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.4 - Mon Jan 17 18:14:46 2011 ; henkp
+  mirmon-2.5 - Sat Mar 24 09:07:39 2012 ; henkp
 
 =end man
 
 =begin text
 
-  (c) 2003-2011 Henk P. Penning
+  (c) 2003-2012 Henk P. Penning
   Computer Science Department, Utrecht University
   http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.4 - Mon Jan 17 18:14:46 2011 ; henkp
+  mirmon-2.5 - Sat Mar 24 09:07:39 2012 ; henkp
 
 =end text
 

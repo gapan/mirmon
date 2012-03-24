@@ -165,11 +165,11 @@ SSEEEE AALLSSOO
 
 
 AAUUTTHHOORR
-         (c) 2003-2011 Henk P. Penning
+         (c) 2003-2012 Henk P. Penning
          Computer Science Department, Utrecht University
          http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-         mirmon-2.4 - Mon Jan 17 18:14:46 2011 ; henkp
+         mirmon-2.5 - Sat Mar 24 09:07:39 2012 ; henkp
 
 
 
-perl v5.8.5                       2011-01-17                        Mirmon(3)
+perl v5.8.5                       2012-03-24                        Mirmon(3)
