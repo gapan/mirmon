@@ -12,7 +12,7 @@ use IO::Pipe ;
 use IO::Select ;
 use Net::hostent ;
 
-my $VERSION = Base::Version . ' - Sat Mar 24 09:07:39 2012 - henkp' ;
+my $VERSION = Base::Version . ' - Fri Mar 30 09:56:03 2012 - henkp' ;
 my $DEF_CNF = join ', ', Mirmon -> config_list ;
 my $TIMEOUT = Base::DEF_TIMEOUT ;
 
@@ -274,10 +274,14 @@ file when mirrors are probed (-get is specified).
 Specify the file containing the country codes;
 The file should contain lines like
 
-  us - united states
-  nl - netherlands
+  us - United States
+  nl - Netherlands
 
 The mirmon package contains a recent ISO list.
+
+I<Fake> domains like I<Backup>, I<Master> are allowed,
+and are listed first in the report ; lowercase-first
+fake domains (like I<backup>) are listed last.
 
 =head1 CONFIG FILE : optional entries
 
@@ -614,7 +618,7 @@ mirmon.pm(3)
   <A HREF="http://www.cs.uu.nl/">Computer Science Department</A>,
   <A HREF="http://www.uu.nl/">Utrecht University</A>
   <BR>
-  mirmon-2.5 - Sat Mar 24 09:07:39 2012 ; henkp
+  mirmon-2.6 - Fri Mar 30 09:56:03 2012 ; henkp
 
 =end html
 
@@ -623,7 +627,7 @@ mirmon.pm(3)
   (c) 2003-2012 Henk P. Penning
   Computer Science Department, Utrecht University
   http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.5 - Sat Mar 24 09:07:39 2012 ; henkp
+  mirmon-2.6 - Fri Mar 30 09:56:03 2012 ; henkp
 
 =end man
 
@@ -632,7 +636,7 @@ mirmon.pm(3)
   (c) 2003-2012 Henk P. Penning
   Computer Science Department, Utrecht University
   http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.5 - Sat Mar 24 09:07:39 2012 ; henkp
+  mirmon-2.6 - Fri Mar 30 09:56:03 2012 ; henkp
 
 =end text
 

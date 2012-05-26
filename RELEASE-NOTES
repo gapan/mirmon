@@ -1,5 +1,13 @@
-All versions of mirmon use the same state file format, config file format
-and icon set. You can upgrade safely by just replacing program 'mirmon'.
+Upgrading : 
+
+-- All versions of mirmon use the same state file format, config file format
+   and icon set. You can upgrade safely by just replacing program 'mirmon'.
+-- It is advisable to update the countries.list :
+   http://people.cs.uu.nl/henkp/mirmon/svn/trunk/countries.list
+
+--- mirmon 2.6 -- 30 march 2012 --------------------------------------
+
+o Fixed sorting of 'fake' domain ; ucfirst not is required.
 
 --- mirmon 2.5 -- 24 march 2012 --------------------------------------
 

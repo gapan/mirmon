@@ -129,7 +129,7 @@
 .\" ========================================================================
 .\"
 .IX Title "MIRMON 1"
-.TH MIRMON 1 "2012-03-24" "perl v5.8.5" "User Contributed Perl Documentation"
+.TH MIRMON 1 "2012-03-30" "perl v5.8.5" "User Contributed Perl Documentation"
 .SH "NAME"
 mirmon \- monitor the state of mirrors
 .SH "SYNOPSIS"
@@ -347,11 +347,15 @@ Specify the file containing the country codes;
 The file should contain lines like
 .PP
 .Vb 2
-\&  us - united states
-\&  nl - netherlands
+\&  us - United States
+\&  nl - Netherlands
 .Ve
 .PP
 The mirmon package contains a recent \s-1ISO\s0 list.
+.PP
+\&\fIFake\fR domains like \fIBackup\fR, \fIMaster\fR are allowed,
+and are listed first in the report ; lowercase-first
+fake domains (like \fIbackup\fR) are listed last.
 .SH "CONFIG FILE : optional entries"
 .IX Header "CONFIG FILE : optional entries"
 .Sh "max_probes \fInumber\fP"
@@ -657,5 +661,5 @@ mirmon.pm(3)
 \&  (c) 2003-2012 Henk P. Penning
 \&  Computer Science Department, Utrecht University
 \&  http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-\&  mirmon-2.5 - Sat Mar 24 09:07:39 2012 ; henkp
+\&  mirmon-2.6 - Fri Mar 30 09:56:03 2012 ; henkp
 .Ve
