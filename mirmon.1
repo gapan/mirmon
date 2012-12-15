@@ -129,7 +129,7 @@
 .\" ========================================================================
 .\"
 .IX Title "MIRMON 1"
-.TH MIRMON 1 "2012-03-30" "perl v5.8.5" "User Contributed Perl Documentation"
+.TH MIRMON 1 "2012-12-15" "perl v5.8.5" "User Contributed Perl Documentation"
 .SH "NAME"
 mirmon \- monitor the state of mirrors
 .SH "SYNOPSIS"
@@ -448,6 +448,15 @@ Optionally specify the maximum allowable sync interval.
 .PP
 Sites exceeding the limit will be considered 'old'.
 The default 'max_sync' is '2d' (2 days).
+.Sh "always_get \fIregion ...\fP"
+.IX Subsection "always_get region ..."
+Optionally specify a list of regions that must be probed always.
+.PP
+.Vb 1
+\&  always_get Master Tier1
+.Ve
+.PP
+This is intended for \fIfake regions\fR like \fIMaster\fR etc.
 .Sh "no_randomize"
 .IX Subsection "no_randomize"
 Mirmon tries to balance the probe load over the hourly mirmon runs.
@@ -550,12 +559,12 @@ The timestamp of the last probe, or 'undef' if the mirror was never probed.
 .IX Item "The mirmon repository is here :"
 .PD
 .Vb 1
-\&  https://subversion.cs.uu.nl/repos/staff.henkp.mirmon/trunk/
+\&  https://svn.science.uu.nl/repos/project.mirmon/trunk/
 .Ve
 .IP "* The mirmon tarball is here :" 4
 .IX Item "The mirmon tarball is here :"
 .Vb 1
-\&  http://people.cs.uu.nl/henkp/mirmon/mirmon.tar.gz
+\&  http://www.staff.science.uu.nl/~penni101/mirmon/mirmon.tar.gz
 .Ve
 .Sh "installation suggestions"
 .IX Subsection "installation suggestions"
@@ -579,7 +588,7 @@ of the document root of your webserver.
 where
 .Sp
 .Vb 1
-\&  REPO = https://subversion.cs.uu.nl/repos/staff.henkp.mirmon/trunk/
+\&  REPO = https://svn.science.uu.nl/repos/project.mirmon/trunk/
 .Ve
 .Sp
 or download the package and unpack it.
@@ -659,7 +668,7 @@ mirmon.pm(3)
 .IX Header "AUTHOR"
 .Vb 4
 \&  (c) 2003-2012 Henk P. Penning
-\&  Computer Science Department, Utrecht University
-\&  http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-\&  mirmon-2.6 - Fri Mar 30 09:56:03 2012 ; henkp
+\&  Faculty of Science, Utrecht University
+\&  http://www.staff.science.uu.nl/~penni101/ -- penning@uu.nl
+\&  mirmon-2.7 - Sat Dec 15 08:43:36 2012 ; henkp
 .Ve

@@ -5,7 +5,14 @@ Upgrading :
 -- It is advisable to update the countries.list :
    http://people.cs.uu.nl/henkp/mirmon/svn/trunk/countries.list
 
---- mirmon 2.6 -- 30 march 2012 --------------------------------------
+----------------------------------------------------------------------
+--- mirmon 2.7 -- Sat Dec 15 09:56:53 CET 2012
+
+o added option "always_get region ..." for Master, Tier1 etc.
+
+o changed location of author, svn repository.
+
+--- mirmon 2.6 -- 26 may 2012 ----------------------------------------
 
 o Fixed sorting of 'fake' domain ; ucfirst not is required.
 

@@ -290,6 +290,14 @@ CCOONNFFIIGG FFIILLEE :: ooppttiioonnaall eennttrriiees
        Sites exceeding the limit will be considered ’old’.  The default
        ’max_sync’ is ’2d’ (2 days).
 
+       aallwwaayyss__ggeett _r_e_g_i_o_n _._._.
+
+       Optionally specify a list of regions that must be probed always.
+
+         always_get Master Tier1
+
+       This is intended for _f_a_k_e _r_e_g_i_o_n_s like _M_a_s_t_e_r etc.
+
        nnoo__rraannddoommiizzee
 
        Mirmon tries to balance the probe load over the hourly mirmon runs.
@@ -395,10 +403,10 @@ IINNSSTTAALLLLAATTIIOONN
 
        * Note: The (empty) state file must exist before mirmon runs.
        * The mirmon repository is here :
-             https://subversion.cs.uu.nl/repos/staff.henkp.mirmon/trunk/
+             https://svn.science.uu.nl/repos/project.mirmon/trunk/
 
        * The mirmon tarball is here :
-             http://people.cs.uu.nl/henkp/mirmon/mirmon.tar.gz
+             http://www.staff.science.uu.nl/~penni101/mirmon/mirmon.tar.gz
 
        iinnssttaallllaattiioonn ssuuggggeessttiioonnss
 
@@ -417,7 +425,7 @@ IINNSSTTAALLLLAATTIIOONN
 
          where
 
-           REPO = https://subversion.cs.uu.nl/repos/staff.henkp.mirmon/trunk/
+           REPO = https://svn.science.uu.nl/repos/project.mirmon/trunk/
 
          or download the package and unpack it.
 
@@ -475,10 +483,10 @@ SSEEEE AALLSSOO
 
 AAUUTTHHOORR
          (c) 2003-2012 Henk P. Penning
-         Computer Science Department, Utrecht University
-         http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-         mirmon-2.6 - Fri Mar 30 09:56:03 2012 ; henkp
+         Faculty of Science, Utrecht University
+         http://www.staff.science.uu.nl/~penni101/ -- penning@uu.nl
+         mirmon-2.7 - Sat Dec 15 08:43:36 2012 ; henkp
 
 
 
-perl v5.8.5                       2012-03-30                        MIRMON(1)
+perl v5.8.5                       2012-12-15                        MIRMON(1)

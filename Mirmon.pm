@@ -1,7 +1,7 @@
 #! /usr/bin/perl -w
 
 # Copyright (c) 2003-2012 Henk Penning, all rights reserved.
-# penning@cs.uu.nl, http://www.cs.uu.nl/staff/henkp.html
+# penning@uu.nl, http://www.cs.uu.nl/staff/henkp.html
 # Version 1.1 was donated to the Apache Software Foundation 2003 Jan 28.
 # Permission is hereby granted, free of charge, to any person obtaining a
 # copy of this software and associated documentation files (the "Software"),
@@ -28,7 +28,7 @@
 use strict ;
 
 our $PRG = 'mirmon' ;
-our $VER = "2.6" ;
+our $VER = "2.7" ;
 
 our $DEF_TIMEOUT = 300 ;
 our $HIST        = 14 ;
@@ -37,7 +37,7 @@ our %APA_TYPES   = () ; $APA_TYPES { $_ } ++ for qw(backup ftp http rsync) ;
 our %GET_OPTS    = () ; $GET_OPTS  { $_ } ++ for qw(all update) ;
 our $HIST_DELTA  = 24 * 60 * 60 ;
 our $APRX_DELTA  = 300 ;
-our $HOME        = 'http://www.cs.uu.nl/people/henkp/mirmon/' ;
+our $HOME        = 'http://www.staff.science.uu.nl/~penni101/mirmon/' ;
 
 package Base ; #####################################################
 
@@ -425,7 +425,7 @@ sub get_dates
     my @QUE   = () ;
     my $GET   = IO::Select -> new () ;
     my $ques  = {} ;
-    for my $col ( qw(grn red new) )
+    for my $col ( qw(new red grn xtr) )
       { $ques -> { $col } { $_ } = [] for qw(done todo) ; }
     my $max_poll = s4tim $conf -> max_poll ;
     my $min_poll = s4tim $conf -> min_poll ;
@@ -451,12 +451,13 @@ if ( Mirmon::verbose )
             my $que ;
             if ( $stat eq 'undef' ) # never probed ; new mirror ; todo
               { $col = 'new' ; $que = 'todo' ; }
+            elsif ( $conf -> get_xtr ( $mirror -> region ) )
+              { $col = 'xtr' ; $que = 'todo' ; }
             else
               { my $poll = $stat eq 'ok' ? $maxp : $minp ;
                 $col     = $stat eq 'ok' ? 'grn' : 'red' ;
                 $que     = ( aprx_le $lprb, $poll ) ? 'todo' : 'done' ;
               }
-
             push @{ $ques -> { $col } { $que } }, $mirror ;
           }
 
@@ -471,6 +472,7 @@ if ( Mirmon::verbose )
           ( @{ $ques -> { new } { todo } }
           , @{ $ques -> { red } { todo } }
           , @{ $ques -> { grn } { todo } }
+          , @{ $ques -> { xtr } { todo } }
           ) ;
       }
     else
@@ -1221,6 +1223,7 @@ our %CNF_defaults =
   , htm_top      => ''
   , htm_foot     => ''
   , htm_head     => ''
+  , always_get   => ''
   ) ;
 
 our @REQ_KEYS =
@@ -1234,6 +1237,12 @@ my @LIST_STYLE = qw(plain apache) ;
 my @PUT_HGRAM  = qw(top bottom nowhere) ;
 
 eval Base -> mk_methods ( keys %CNF_KEYS, qw(root site_url) ) ;
+
+sub get_xtr
+  { my $self = shift ;
+    my $reg  = shift ;
+    scalar grep { $_ eq $reg } split ' ', $self -> always_get ;
+  }
 
 sub new
   { my $self = shift ;
@@ -1823,29 +1832,29 @@ mirmon(1)
 =begin html
 
   &copy; 2003-2012
-  <A HREF="http://people.cs.uu.nl/henkp/">Henk P. Penning</A>,
-  <A HREF="http://www.cs.uu.nl/">Computer Science Department</A>,
+  <A HREF="http://www.staff.science.uu.nl/~penni101/">Henk P. Penning</A>,
+  <A HREF="http://www.uu.nl/faculty/science/EN/">Faculty of Science</A>,
   <A HREF="http://www.uu.nl/">Utrecht University</A>
   <BR>
-  mirmon-2.6 - Fri Mar 30 09:56:03 2012 ; henkp
+  mirmon-2.7 - Sat Dec 15 08:43:36 2012 ; henkp
 
 =end html
 
 =begin man
 
   (c) 2003-2012 Henk P. Penning
-  Computer Science Department, Utrecht University
-  http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.6 - Fri Mar 30 09:56:03 2012 ; henkp
+  Faculty of Science, Utrecht University
+  http://www.staff.science.uu.nl/~penni101/ -- penning@uu.nl
+  mirmon-2.7 - Sat Dec 15 08:43:36 2012 ; henkp
 
 =end man
 
 =begin text
 
   (c) 2003-2012 Henk P. Penning
-  Computer Science Department, Utrecht University
-  http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.6 - Fri Mar 30 09:56:03 2012 ; henkp
+  Faculty of Science, Utrecht University
+  http://www.staff.science.uu.nl/~penni101/ -- penning@uu.nl
+  mirmon-2.7 - Sat Dec 15 08:43:36 2012 ; henkp
 
 =end text
 

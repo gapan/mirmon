@@ -12,7 +12,7 @@ use IO::Pipe ;
 use IO::Select ;
 use Net::hostent ;
 
-my $VERSION = Base::Version . ' - Fri Mar 30 09:56:03 2012 - henkp' ;
+my $VERSION = Base::Version . ' - Sat Dec 15 08:43:36 2012 - henkp' ;
 my $DEF_CNF = join ', ', Mirmon -> config_list ;
 my $TIMEOUT = Base::DEF_TIMEOUT ;
 
@@ -383,6 +383,14 @@ Optionally specify the maximum allowable sync interval.
 Sites exceeding the limit will be considered 'old'.
 The default 'max_sync' is '2d' (2 days).
 
+=head2 always_get I<region ...>
+
+Optionally specify a list of regions that must be probed always.
+
+  always_get Master Tier1
+
+This is intended for I<fake regions> like I<Master> etc.
+
 =head2 no_randomize
 
 Mirmon tries to balance the probe load over the hourly mirmon runs.
@@ -504,11 +512,11 @@ The timestamp of the last probe, or 'undef' if the mirror was never probed.
 
 =item * The mirmon repository is here :
 
-  https://subversion.cs.uu.nl/repos/staff.henkp.mirmon/trunk/
+  https://svn.science.uu.nl/repos/project.mirmon/trunk/
 
 =item * The mirmon tarball is here :
 
-  http://people.cs.uu.nl/henkp/mirmon/mirmon.tar.gz
+  http://www.staff.science.uu.nl/~penni101/mirmon/mirmon.tar.gz
 
 =back
 
@@ -533,7 +541,7 @@ of the document root of your webserver.
 
 where
 
-  REPO = https://subversion.cs.uu.nl/repos/staff.henkp.mirmon/trunk/
+  REPO = https://svn.science.uu.nl/repos/project.mirmon/trunk/
 
 or download the package and unpack it.
 
@@ -614,29 +622,29 @@ mirmon.pm(3)
 =begin html
 
   &copy; 2003-2012
-  <A HREF="http://people.cs.uu.nl/henkp/">Henk P. Penning</A>,
-  <A HREF="http://www.cs.uu.nl/">Computer Science Department</A>,
+  <A HREF="http://www.staff.science.uu.nl/~penni101/">Henk P. Penning</A>,
+  <A HREF="http://www.uu.nl/faculty/science/EN/">Faculty of Science</A>,
   <A HREF="http://www.uu.nl/">Utrecht University</A>
   <BR>
-  mirmon-2.6 - Fri Mar 30 09:56:03 2012 ; henkp
+  mirmon-2.7 - Sat Dec 15 08:43:36 2012 ; henkp
 
 =end html
 
 =begin man
 
   (c) 2003-2012 Henk P. Penning
-  Computer Science Department, Utrecht University
-  http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.6 - Fri Mar 30 09:56:03 2012 ; henkp
+  Faculty of Science, Utrecht University
+  http://www.staff.science.uu.nl/~penni101/ -- penning@uu.nl
+  mirmon-2.7 - Sat Dec 15 08:43:36 2012 ; henkp
 
 =end man
 
 =begin text
 
   (c) 2003-2012 Henk P. Penning
-  Computer Science Department, Utrecht University
-  http://people.cs.uu.nl/henkp/ -- penning@cs.uu.nl
-  mirmon-2.6 - Fri Mar 30 09:56:03 2012 ; henkp
+  Faculty of Science, Utrecht University
+  http://www.staff.science.uu.nl/~penni101/ -- penning@uu.nl
+  mirmon-2.7 - Sat Dec 15 08:43:36 2012 ; henkp
 
 =end text
 
