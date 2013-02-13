@@ -1,7 +1,18 @@
+<?xml version="1.0" ?>
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
+<!--
+
+This file is generated from pod source by user 'csg'.
+
+Generator : trunk/admin/doc/pod2htm
+Source    : trunk/admin/doc/../Mirmon.pm
+Date/time : Sun Feb 17 08:00:03 2013 [UTC]
+
+-->
 <head>
 <title>Mirmon - OO interface for mirmon objects</title>
+<meta http-equiv="content-type" content="text/html; charset=utf-8" />
 <link rev="made" href="mailto:root@localhost" />
 </head>
 
@@ -11,22 +22,19 @@
 <!-- INDEX BEGIN -->
 
 <ul>
-
 	<li><a href="#name">NAME</a></li>
 	<li><a href="#synopsis">SYNOPSIS</a></li>
 	<li><a href="#mirmon_class_methods">Mirmon class methods</a></li>
 	<li><a href="#mirmon_object_methods">Mirmon object methods</a></li>
 	<li><a href="#mirmon__conf_object_methods">Mirmon::Conf object methods</a></li>
-	<li><a href="#mirmon__mirror_object_methods">Mirmon::Mirror object methods</a></li>
+	<li><a href="#mirmon__mirror_object_methods">Mirmon::Mirror object methods</a>
 	<ul>
-
 		<li><a href="#attribute_methods">attribute methods</a></li>
 		<li><a href="#object_methods">object methods</a></li>
-	</ul>
-
+	</ul></li>
 	<li><a href="#see_also">SEE ALSO</a></li>
-	<li><a href="#author">AUTHOR</a></li>
-</ul>
+	<li><a href="#author">AUTHOR</a>
+</li></ul>
 <!-- INDEX END -->
 
 <hr />
@@ -61,66 +69,59 @@
 <hr />
 <h1><a name="mirmon_class_methods">Mirmon class methods</a></h1>
 <dl>
-<dt><strong><a name="item_new"><strong>new ( [$path] )</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_new"><strong>new ( [$path] )</strong></a></strong></dt>
+
 <dd>
-Create a Mirmon object from a config file found in $path,
+<p>Create a Mirmon object from a config file found in $path,
 or (by default) in the default list of possible config files.
-Related objects (config, state) are created and initialised.
+Related objects (config, state) are created and initialised.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_verbosity">verbosity</a></strong><br />
-</dt>
+<dt><strong><a name="item_verbosity">verbosity</a></strong></dt>
+
 <dd>
-Mirmon always reports errors. Normally it only reports
+<p>Mirmon always reports errors. Normally it only reports
 changes (inserts/deletes) found in the mirror_list ;
 in <em>quiet</em> mode, it doesn't. In <em>verbose</em> mode, it
-reports progress: the startup and finishing of probes.
-</dd>
-<dd>
+reports progress: the startup and finishing of probes.</p>
 <pre>
   Mirmon::verbose ( [ $bool ] ) # get/set verbose
   Mirmon::quiet   ( [ $bool ] ) # get/set quiet
   Mirmon::debug   ( [ $bool ] ) # get/set debug</pre>
 </dd>
-<p></p></dl>
+</dl>
 <p>
 </p>
 <hr />
 <h1><a name="mirmon_object_methods">Mirmon object methods</a></h1>
 <dl>
-<dt><strong><a name="item_conf"><strong>conf</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_conf"><strong>conf</strong></a></strong></dt>
+
 <dd>
-Returns Mirmon's Mirmon::Conf object.
+<p>Returns Mirmon's Mirmon::Conf object.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_state"><strong>state</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_state"><strong>state</strong></a></strong></dt>
+
 <dd>
-Returns a hashref <code>{ url =&gt; mirror, ... }</code>,
+<p>Returns a hashref <code>{ url =&gt; mirror, ... }</code>,
 where <em>url</em> is as specified in the mirror list
-and <em>mirror</em> is a Mirmon::Mirror object.
+and <em>mirror</em> is a Mirmon::Mirror object.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_regions"><strong>regions</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_regions"><strong>regions</strong></a></strong></dt>
+
 <dd>
-Returns a hashref <code>{ country_code =&gt; country_name, ... }</code>.
+<p>Returns a hashref <code>{ country_code =&gt; country_name, ... }</code>.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_config_list"><strong>config_list</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_config_list"><strong>config_list</strong></a></strong></dt>
+
 <dd>
-Returns the list of default locations for config files.
+<p>Returns the list of default locations for config files.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_get_dates"><strong>get_dates ( $get )</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_get_dates"><strong>get_dates ( $get )</strong></a></strong></dt>
+
 <dd>
-Probes all mirrors if $get is <code>all</code> ; or a subset if $get is <code>update</code>.
+<p>Probes all mirrors if $get is <code>all</code> ; or a subset if $get is <code>update</code>.</p>
 </dd>
-<p></p></dl>
+</dl>
 <p>
 </p>
 <hr />
@@ -129,29 +130,27 @@ Probes all mirrors if $get is <code>all</code> ; or a subset if $get is <code>up
 It is normaly created by Mirmon::new().
 A specified (or default) config file is read and interpreted.</p>
 <dl>
-<dt><strong><a name="item_attribute_methods">attribute methods</a></strong><br />
-</dt>
+<dt><strong><a name="item_attribute_methods">attribute methods</a></strong></dt>
+
 <dd>
-For every config file entry, there is an attribute method :
+<p>For every config file entry, there is an attribute method :
 <strong>web_page</strong>, <strong>state</strong>, <strong>countries</strong>, <strong>mirror_list</strong>, <strong>probe</strong>,
 <strong>project_name</strong>, <strong>project_url</strong>, <strong>icons</strong>, <strong>project_logo</strong>,
 <strong>timeout</strong>, <strong>max_probes</strong>, <strong>min_poll</strong>, <strong>max_poll</strong>, <strong>min_sync</strong>,
-<strong>max_sync</strong>, <strong>list_style</strong>, <strong>put_histo</strong>, <strong>randomize</strong>, <strong>add_slash</strong>.
+<strong>max_sync</strong>, <strong>list_style</strong>, <strong>put_histo</strong>, <strong>randomize</strong>, <strong>add_slash</strong>.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_root"><strong>root</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_root"><strong>root</strong></a></strong></dt>
+
 <dd>
-Returns the file name of (the root of) the configuration file(s).
+<p>Returns the file name of (the root of) the configuration file(s).</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_site_url"><strong>site_url</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_site_url"><strong>site_url</strong></a></strong></dt>
+
 <dd>
-Returns a hashref <code>{ site =&gt; url, ... }</code>,
-as specified in the mirmon config file.
+<p>Returns a hashref <code>{ site =&gt; url, ... }</code>,
+as specified in the mirmon config file.</p>
 </dd>
-<p></p></dl>
+</dl>
 <p>
 </p>
 <hr />
@@ -164,44 +163,39 @@ Mirmon::Mirror objects can be used to probe mirrors.</p>
 </p>
 <h2><a name="attribute_methods">attribute methods</a></h2>
 <dl>
-<dt><strong><a name="item_url"><strong>url</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_url"><strong>url</strong></a></strong></dt>
+
 <dd>
-The url as given in the mirror list.
+<p>The url as given in the mirror list.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_age"><strong>age</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_age"><strong>age</strong></a></strong></dt>
+
 <dd>
-The mirror's timestamp found by the last succesful probe,
-or 'undef' if no probe was ever successful.
+<p>The mirror's timestamp found by the last successful probe,
+or 'undef' if no probe was ever successful.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_last_status"><strong>last_status</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_last_status"><strong>last_status</strong></a></strong></dt>
+
 <dd>
-The status of the last probe, or 'undef' if the mirror was never probed.
+<p>The status of the last probe, or 'undef' if the mirror was never probed.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_last_ok_probe"><strong>last_ok_probe</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_last_ok_probe"><strong>last_ok_probe</strong></a></strong></dt>
+
 <dd>
-The timestamp of the last succesful probe or 'undef'
-if the mirror was never successfully probed.
+<p>The timestamp of the last successful probe or 'undef'
+if the mirror was never successfully probed.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_probe_history"><strong>probe_history</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_probe_history"><strong>probe_history</strong></a></strong></dt>
+
 <dd>
-The probe history is a list of 's' (for success) and 'f' (for failure)
+<p>The probe history is a list of 's' (for success) and 'f' (for failure)
 characters indicating the result of the probe. New results are appended
-whenever the mirror is probed.
+whenever the mirror is probed.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_state_history"><strong>state_history</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_state_history"><strong>state_history</strong></a></strong></dt>
+
 <dd>
-The state history consists of a timestamp, a '-' char, and a list of
+<p>The state history consists of a timestamp, a '-' char, and a list of
 chars indicating a past status: 's' (fresh), 'b' (oldish), 'f' (old),
 'z' (bad) or 'x' (skip).
 The timestamp indicates when the state history was last updated.
@@ -213,98 +207,94 @@ the last status is replaced by the current status.
 If the last update of the history was more than 24 hours ago,
 the current status is appended to the history.
 One or more 'skip's are inserted, if the timestamp is two or more days old
-(when mirmon hasn't run for more than two days).
+(when mirmon hasn't run for more than two days).</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_last_probe"><strong>last_probe</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_last_probe"><strong>last_probe</strong></a></strong></dt>
+
 <dd>
-The timestamp of the last probe, or 'undef' if the mirror was never probed.
+<p>The timestamp of the last probe, or 'undef' if the mirror was never probed.</p>
 </dd>
-<p></p></dl>
+</dl>
 <p>
 </p>
 <h2><a name="object_methods">object methods</a></h2>
 <dl>
-<dt><strong><a name="item_mirmon"><strong>mirmon</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_mirmon"><strong>mirmon</strong></a></strong></dt>
+
 <dd>
-Returns the parent Mirmon object.
+<p>Returns the parent Mirmon object.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_state_history_time"><strong>state_history_time</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_state_history_time"><strong>state_history_time</strong></a></strong></dt>
+
 <dd>
-Returns the <em>time</em> part of the state_history attribute.
+<p>Returns the <em>time</em> part of the state_history attribute.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_state_history_hist"><strong>state_history_hist</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_state_history_hist"><strong>state_history_hist</strong></a></strong></dt>
+
 <dd>
-Returns the <em>history</em> part of the state_history attribute.
+<p>Returns the <em>history</em> part of the state_history attribute.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_type_2c_site_2c_home"><strong>type</strong>, <strong>site</strong>, <strong>home</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_type_2c_site_2c_home"><strong>type</strong>, <strong>site</strong>, <strong>home</strong></a></strong></dt>
+
 <dd>
-For an url like <em><a href="ftp://www.some.org/path/to/home">ftp://www.some.org/path/to/home</a></em>,
+<p>For an url like <em><a href="ftp://www.some.org/path/to/home">ftp://www.some.org/path/to/home</a></em>,
 the <strong>type</strong> is <em>ftp</em>,
 the <strong>site</strong> is <em>www.some.org</em>,
-and <strong>home</strong> is <em><a href="ftp://www.some.org/">ftp://www.some.org/</a></em>.
+and <strong>home</strong> is <em><a href="ftp://www.some.org/">ftp://www.some.org/</a></em>.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_age_in_days"><strong>age_in_days</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_age_in_days"><strong>age_in_days</strong></a></strong></dt>
+
 <dd>
-Returns the mirror's age (in fractional days), based on the mirror's
+<p>Returns the mirror's age (in fractional days), based on the mirror's
 timestamp as found by the last successful probe ; or based on the
 length of the state history if no probe was ever successful.
-Returns 'undef' if the mirror was never probed.
+Returns 'undef' if the mirror was never probed.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_mail"><strong>mail</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_mail"><strong>mail</strong></a></strong></dt>
+
 <dd>
-Returns the mirror's contact address as specified in the mirror list.
+<p>Returns the mirror's contact address as specified in the mirror list.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_region"><strong>region</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_region"><strong>region</strong></a></strong></dt>
+
 <dd>
-Returns the mirror's country code as specified in the mirror list.
+<p>Returns the mirror's country code as specified in the mirror list.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_start_probe"><strong>start_probe</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_start_probe"><strong>start_probe</strong></a></strong></dt>
+
 <dd>
-Start a probe for the mirror in non-blocking mode ;
+<p>Start a probe for the mirror in non-blocking mode ;
 returns the associated (IO::Handle) file handle.
 The caller must maintain an association between
-the handles and the mirror objects.
+the handles and the mirror objects.</p>
 </dd>
-<p></p>
-<dt><strong><a name="item_finish_probe"><strong>finish_probe ( $handle )</strong></a></strong><br />
-</dt>
+<dt><strong><a name="item_finish_probe"><strong>finish_probe ( $handle )</strong></a></strong></dt>
+
 <dd>
-Sets the (IO::Handle) <strong>$handle</strong> to blocking IO ;
+<p>Sets the (IO::Handle) <strong>$handle</strong> to blocking IO ;
 reads a result from the handle,
-and updates the state of the mirror.
+and updates the state of the mirror.</p>
 </dd>
-<p></p></dl>
+</dl>
 <p>
 </p>
 <hr />
 <h1><a name="see_also">SEE ALSO</a></h1>
-<A HREF="mirmon.html">mirmon(1)</A><p>
+<p>
+<a href="mirmon.html">mirmon(1)</a>
+</p><p>
 </p>
 <hr />
 <h1><a name="author">AUTHOR</a></h1>
-  &copy; 2003-2012
-  <A HREF="http://www.staff.science.uu.nl/~penni101/">Henk P. Penning</A>,
-  <A HREF="http://www.uu.nl/faculty/science/EN/">Faculty of Science</A>,
-  <A HREF="http://www.uu.nl/">Utrecht University</A>
-  <BR>
-  mirmon-2.7 - Sat Dec 15 08:43:36 2012 ; henkp
+  <p>
+  &copy; 2003-2013
+  <a href="http://www.staff.science.uu.nl/~penni101/">Henk P. Penning</a>,
+  <a href="http://www.uu.nl/faculty/science/EN/">Faculty of Science</a>,
+  <a href="http://www.uu.nl/">Utrecht University</a>
+  <br />
+  mirmon-2.8 - Sat Jan  5 15:09:55 2013 ; henkp ;
+  <a href="http://validator.w3.org/check?uri=referer">verify html</a>
+  </p>
 </body>
 
 </html>

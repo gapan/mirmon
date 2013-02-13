@@ -2,15 +2,24 @@ Upgrading :
 
 -- All versions of mirmon use the same state file format, config file format
    and icon set. You can upgrade safely by just replacing program 'mirmon'.
+
 -- It is advisable to update the countries.list :
-   http://people.cs.uu.nl/henkp/mirmon/svn/trunk/countries.list
+   http://www.staff.science.uu.nl/~penni101/mirmon/svn/trunk/countries.list
 
 ----------------------------------------------------------------------
---- mirmon 2.7 -- Sat Dec 15 09:56:53 CET 2012
+mirmon 2.8 -- 13 februari 2013
 
-o added option "always_get region ..." for Master, Tier1 etc.
+o Fixed the cronjob examples in the doc ; because in crontab(5) entries
+  a '%' has to be escaped as "\%".
 
-o changed location of author, svn repository.
+o Fixed the doc ; html pages are now "XHTML 1.0 Strict" complient.
+
+----------------------------------------------------------------------
+mirmon 2.7 -- Sat Dec 15 09:56:53 CET 2012
+
+o Added option "always_get region ..." for Master, Tier1 etc.
+
+o Changed location of author, svn repository.
 
 --- mirmon 2.6 -- 26 may 2012 ----------------------------------------
 

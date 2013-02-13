@@ -12,7 +12,7 @@ use IO::Pipe ;
 use IO::Select ;
 use Net::hostent ;
 
-my $VERSION = Base::Version . ' - Sat Dec 15 08:43:36 2012 - henkp' ;
+my $VERSION = Base::Version . ' - Sat Jan  5 15:09:55 2013 - henkp' ;
 my $DEF_CNF = join ', ', Mirmon -> config_list ;
 my $TIMEOUT = Base::DEF_TIMEOUT ;
 
@@ -78,16 +78,34 @@ mirmon - monitor the state of mirrors
 
 =head1 OPTIONS
 
-  option v   : be verbose
-  option q   : be quiet
-  option t   : set timeout [ default 300 ] ;
-  option get : 'all'    : probe all sites
-             : 'update' : probe a selection of the sites (see doc)
-  option c   : configuration file ; default list :
-               ./mirmon.conf $HOME/.mirmon.conf /etc/mirmon.conf
-  -------------------------------------------------------------------
-  Mirmon normally only reports errors and changes in the mirror list.
-  -------------------------------------------------------------------
+=over 4
+
+=item B<-v>
+
+Be verbose ; B<mirmon> normally only reports
+errors and changes in the mirror list.
+
+=item B<-q>
+
+Be quiet.
+
+=item B<-t> I<timeout>
+
+Set the timeout ; the default is I<300>.
+
+=item B<-get> I<all> | I<update>
+
+With I<all>, probe all sites ;
+with I<update>, probe a selection of the sites ;
+see option C<max_poll> below.
+
+=item B<-c> I<name>
+
+Use config file I<name>. The default list is
+  
+  ./mirmon.conf $HOME/.mirmon.conf /etc/mirmon.conf
+
+=back
 
 =head1 USAGE
 
@@ -169,22 +187,24 @@ A config file looks like this :
   |. part3
   +--------------------------------------------------
 
-=head1 CONFIG FILE : required entries
+=head2 required entries
 
-=head2 project_name I<name>
+=over 4
+
+=item project_name I<name>
 
 Specify a short plaintext name for the project.
 
   project_name Apache
   project_name CTAN
 
-=head2 project_url I<url>
+=item project_url I<url>
 
 Specify an url pointing to the 'home' of the project.
 
   project_url http://www.apache.org/
 
-=head2 mirror_list I<file-name>
+=item mirror_list I<file-name>
 
 Specify the file containing the mirrors to probe.
 
@@ -214,14 +234,14 @@ Two formats are supported :
 Note that in style 'plain' the third item is reserved for an
 optional email address : the site's contact address.
 
-Specify the required format with 'list_style' (see below).
+Specify the required format with option C<list_style> (see below).
 The default style is 'plain'.
 
-=head2 web_page I<file-name>
+=item web_page I<file-name>
 
 Specify where the html report page is written.
 
-=head2 icons I<directory-name>
+=item icons I<directory-name>
 
 Specify the directory where the icons can be found,
 relative to the I<web_page>, or relative to the
@@ -237,20 +257,20 @@ If/when the icons live in C</path/to/DOCUMENTROOT/icons/mirmon/>, specify
 
   icons /icons/mirmon
 
-=head2 probe I<program + arguments>
+=item probe I<program + arguments>
 
 Specify the program+args to probe the mirrors. Example:
 
-  probe /usr/bin/wget -q -O - -T %TIMEOUT% -t 1 %URL%TIME
+  probe /usr/bin/wget -q -O - -T %TIMEOUT% -t 1 %URL%TIME.txt
 
 Before the program is started, %TIMEOUT% and %URL% are
 substituted with the proper timeout and url values.
 
 Here it is assumed that each hour the root server writes
-a timestamp in /path/to/archive/TIME, for instance with
+a timestamp in /path/to/archive/TIME.txt, for instance with
 a crontab entry like
 
-  42 * * * * perl -e 'printf "%s\n", time' > /path/to/archive/TIME
+  42 * * * * perl -e 'print time, "\n"' > /path/to/archive/TIME.txt
 
 Mirmon reads one line of output from the probe and interprets
 the first word on that line as a timestamp ; for example :
@@ -262,14 +282,14 @@ the first word on that line as a timestamp ; for example :
 Mirmon is distributed with a program C<probe> that handles
 ftp, http and rsync urls.
 
-=head2 state I<file-name>
+=item state I<file-name>
 
 Specify where the file containing the state is written.
 
 The program reads this file on startup and writes the
 file when mirrors are probed (-get is specified).
 
-=head2 countries I<file-name>
+=item countries I<file-name>
 
 Specify the file containing the country codes;
 The file should contain lines like
@@ -283,20 +303,24 @@ I<Fake> domains like I<Backup>, I<Master> are allowed,
 and are listed first in the report ; lowercase-first
 fake domains (like I<backup>) are listed last.
 
-=head1 CONFIG FILE : optional entries
+=back
 
-=head2 max_probes I<number>
+=head2 optional entries
+
+=over 4
+
+=item max_probes I<number>
 
 Optionally specify the number of parallel probes (default 25).
 
-=head2 timeout I<seconds>
+=item timeout I<seconds>
 
 Optionally specify the timeout for the probes (default 300).
 
 After the last probe is started, the program waits for
 <timeout> + 10 seconds, cleans up and exits.
 
-=head2 project_logo I<logo>
+=item project_logo I<logo>
 
 Optionally specify (the SRC of the IMG of) a logo to be placed
 top right on the page.
@@ -304,20 +328,20 @@ top right on the page.
   project_logo /icons/apache.gif
   project_logo http://www.apache.org/icons/...
 
-=head2 htm_head I<html>
+=item htm_head I<html>
 
 Optionally specify some HTML to be placed before </HEAD>.
 
   htm_head
     <link REL=StyleSheet HREF="/style.css" TYPE="text/css">
 
-=head2 htm_top I<html>
+=item htm_top I<html>
 
 Optionally specify some HTML to be placed near the top of the page.
 
   htm_top testing 1, 2, 3
 
-=head2 htm_foot I<html>
+=item htm_foot I<html>
 
 Optionally specify HTML to be placed near the bottom of the page.
 
@@ -326,18 +350,18 @@ Optionally specify HTML to be placed near the bottom of the page.
     <A HREF="..."><IMG SRC="..." BORDER=0></A>
     <HR>
 
-=head2 put_histo top|bottom|nowhere
+=item put_histo top|bottom|nowhere
 
 Optionally specify where the age histogram must be placed.
 The default is 'top'.
 
-=head2 min_poll I<time-spec>
+=item min_poll I<time-spec>
 
 For 'min_poll' see next item. A I<time-spec> is a number followed by
 a unit 's' (seconds), or 'm' (minutes), or 'h' (hours), or 'd' (days).
 For example '3d' (three days) or '36h' (36 hours).
 
-=head2 max_poll I<time-spec>
+=item max_poll I<time-spec>
 
 Optionally specify the maximum probe interval. When the program is
 called with option '-get update', all sites are probed which are :
@@ -370,20 +394,20 @@ sites are probed at most six times a day.
 The default 'min_poll' is '1h' (1 hour).
 The default 'max_poll' is '4h' (4 hours).
 
-=head2 min_sync I<time-spec>
+=item min_sync I<time-spec>
 
 Optionally specify how often the mirrors are required to make an update.
 
 The default 'min_sync' is '1d' (1 day).
 
-=head2 max_sync I<time-spec>
+=item max_sync I<time-spec>
 
 Optionally specify the maximum allowable sync interval.
 
 Sites exceeding the limit will be considered 'old'.
 The default 'max_sync' is '2d' (2 days).
 
-=head2 always_get I<region ...>
+=item always_get I<region ...>
 
 Optionally specify a list of regions that must be probed always.
 
@@ -391,7 +415,7 @@ Optionally specify a list of regions that must be probed always.
 
 This is intended for I<fake regions> like I<Master> etc.
 
-=head2 no_randomize
+=item no_randomize
 
 Mirmon tries to balance the probe load over the hourly mirmon runs.
 If the current run has a below average number of mirrors to probe,
@@ -400,7 +424,7 @@ runs that have the highest load.
 
 If you don't want this behaviour, use B<no_randomize>.
 
-=head2 no_add_slash
+=item no_add_slash
 
 If the url part of a line in the mirror_list doesn't end
 in a slash ('/'), mirmon adds a slash and issues a warning
@@ -408,14 +432,14 @@ unless it is in quiet mode.
 
 If you don't want this behaviour, use B<no_add_slash>.
 
-=head2 list_style plain|apache
+=item list_style plain|apache
 
 Optionally specify the format ('plain' or 'apache') of the mirror-list.
 
 See the description of 'mirror_list' above.
 The default list_style is 'plain'.
 
-=head2 site_url I<site> I<url>
+=item site_url I<site> I<url>
 
 Optionally specify a substitute url for a site.
 
@@ -423,11 +447,11 @@ When access to a site is restricted (in Australia, for instance),
 another (sometimes secret) url can be used to probe the site.
 The <site> of an url is the part between '://' and the first '/'.
 
-=head2 env I<key> I<value>
+=item env I<key> I<value>
 
 Optionally specify an environment variable.
 
-=head2 include I<file-name>
+=item include I<file-name>
 
 Optionally specify a file to include.
 
@@ -437,16 +461,18 @@ C<include> was encountered.
 The include depth is unlimited. However, it is a fatal error to
 include a file twice under the same name.
 
-=head2 show
+=item show
 
 When the config processor encounters the 'show' command, it
 dumps the content of the current config to standout, if option
 C<-v> is specified. This is intented for debugging.
 
-=head2 exit
+=item exit
 
 When the config processor encounters the 'exit' command, it
 terminates the program. This is intented for debugging.
+
+=back
 
 =head1 STATE FILE FORMAT
 
@@ -462,16 +488,16 @@ The url as given in the mirror list.
 
 =item * field 2 : age
 
-The mirror's timestamp found by the last succesful probe,
+The mirror's timestamp found by the last successful probe,
 or 'undef' if no probe was ever successful.
 
 =item * field 3 : status last probe
 
 The status of the last probe, or 'undef' if the mirror was never probed.
 
-=item * field 4 : time last succesful probe
+=item * field 4 : time last successful probe
 
-The timestamp of the last succesful probe or 'undef'
+The timestamp of the last successful probe or 'undef'
 if the mirror was never successfully probed.
 
 =item * field 5 : probe history
@@ -579,13 +605,13 @@ The email addresses are optional.
   countries countries.list
   web_page DOCUMENTROOT/mirmon/index.html
   icons /mirmon/icons
-  probe /usr/bin/wget -q -O - -T %TIMEOUT% -t 1 %URL%TIME
+  probe /usr/bin/wget -q -O - -T %TIMEOUT% -t 1 %URL%TIME.txt
 
-This assumes the project's timestamp is in file C<TIME>.
+This assumes the project's timestamp is in file C<TIME.txt>.
 
 =item * If you have rsync urls, change the probe line to :
 
-  probe perl /usr/local/src/mirmon/probe -t %TIMEOUT% %URL%TIME
+  probe perl /usr/local/src/mirmon/probe -t %TIMEOUT% %URL%TIME.txt
 
 =item * Run mirmon :
 
@@ -607,7 +633,9 @@ The mirmon report should now be in 'DOCUMENTROOT/mirmon/index.html'
 
 =begin html
 
-<A HREF="mirmon.pm.html">mirmon.pm(3)</A>
+<p>
+<a href="mirmon.pm.html">mirmon.pm(3)</a>
+</p>
 
 =end html
 
@@ -621,30 +649,33 @@ mirmon.pm(3)
 
 =begin html
 
-  &copy; 2003-2012
-  <A HREF="http://www.staff.science.uu.nl/~penni101/">Henk P. Penning</A>,
-  <A HREF="http://www.uu.nl/faculty/science/EN/">Faculty of Science</A>,
-  <A HREF="http://www.uu.nl/">Utrecht University</A>
-  <BR>
-  mirmon-2.7 - Sat Dec 15 08:43:36 2012 ; henkp
+  <p>
+  &copy; 2003-2013
+  <a href="http://www.staff.science.uu.nl/~penni101/">Henk P. Penning</a>,
+  <a href="http://www.uu.nl/faculty/science/EN/">Faculty of Science</a>,
+  <a href="http://www.uu.nl/">Utrecht University</a>
+  <br />
+  mirmon-2.8 - Sat Jan  5 15:09:55 2013 ; henkp ;
+  <a href="http://validator.w3.org/check?uri=referer">verify html</a>
+  </p>
 
 =end html
 
 =begin man
 
-  (c) 2003-2012 Henk P. Penning
+  (c) 2003-2013 Henk P. Penning
   Faculty of Science, Utrecht University
   http://www.staff.science.uu.nl/~penni101/ -- penning@uu.nl
-  mirmon-2.7 - Sat Dec 15 08:43:36 2012 ; henkp
+  mirmon-2.8 - Sat Jan  5 15:09:55 2013 ; henkp
 
 =end man
 
 =begin text
 
-  (c) 2003-2012 Henk P. Penning
+  (c) 2003-2013 Henk P. Penning
   Faculty of Science, Utrecht University
   http://www.staff.science.uu.nl/~penni101/ -- penning@uu.nl
-  mirmon-2.7 - Sat Dec 15 08:43:36 2012 ; henkp
+  mirmon-2.8 - Sat Jan  5 15:09:55 2013 ; henkp
 
 =end text
 
