@@ -7,12 +7,17 @@ Upgrading :
    http://www.staff.science.uu.nl/~penni101/mirmon/svn/trunk/countries.list
 
 ----------------------------------------------------------------------
+mirmon 2.9 -- 13 augustus 2013
+
+o Added a LICENSE file, requested by fedora packagers.
+
+----------------------------------------------------------------------
 mirmon 2.8 -- 13 februari 2013
 
 o Fixed the cronjob examples in the doc ; because in crontab(5) entries
   a '%' has to be escaped as "\%".
 
-o Fixed the doc ; html pages are now "XHTML 1.0 Strict" complient.
+o Fixed the doc ; html pages are now "XHTML 1.0 Strict" compliant.
 
 ----------------------------------------------------------------------
 mirmon 2.7 -- Sat Dec 15 09:56:53 CET 2012

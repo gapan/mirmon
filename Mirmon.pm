@@ -1,8 +1,9 @@
 #! /usr/bin/perl -w
 
 # Copyright (c) 2003-2013 Henk Penning, all rights reserved.
-# penning@uu.nl, http://www.cs.uu.nl/staff/henkp.html
+# penning@uu.nl, http://www.staff.science.uu.nl/~penni101/
 # Version 1.1 was donated to the Apache Software Foundation 2003 Jan 28.
+#
 # Permission is hereby granted, free of charge, to any person obtaining a
 # copy of this software and associated documentation files (the "Software"),
 # to deal in the Software without restriction, including without limitation
@@ -28,7 +29,7 @@
 use strict ;
 
 our $PRG = 'mirmon' ;
-our $VER = "2.8" ;
+our $VER = "2.9" ;
 
 our $DEF_TIMEOUT = 300 ;
 our $HIST        = 14 ;
@@ -477,7 +478,7 @@ if ( Mirmon::verbose )
       }
     else
       { die "unknown opt_get '$get'" ; }
-    
+
     if ( Mirmon::verbose ) { printf "queued %d\n\n", scalar @QUE ; }
 
     while ( @QUE )
@@ -974,7 +975,7 @@ sub gen_histogram
       { $res .= sprintf "<BR>each %s unit represents %s mirror sites.\n"
           , $units, sprintf ( "%.1f", $max / $H ) ;
       }
-    return H2 ( NAM 'age-histogram', 'age histogram' ) 
+    return H2 ( NAM 'age-histogram', 'age histogram' )
       . BQ $res ;
   }
 
@@ -1839,7 +1840,7 @@ mirmon(1)
   <a href="http://www.uu.nl/faculty/science/EN/">Faculty of Science</a>,
   <a href="http://www.uu.nl/">Utrecht University</a>
   <br />
-  mirmon-2.8 - Sat Jan  5 15:09:55 2013 ; henkp ;
+  mirmon-2.9 - Tue Aug 13 06:48:23 2013 ; henkp ;
   <a href="http://validator.w3.org/check?uri=referer">verify html</a>
   </p>
 
@@ -1850,7 +1851,7 @@ mirmon(1)
   (c) 2003-2013 Henk P. Penning
   Faculty of Science, Utrecht University
   http://www.staff.science.uu.nl/~penni101/ -- penning@uu.nl
-  mirmon-2.8 - Sat Jan  5 15:09:55 2013 ; henkp
+  mirmon-2.9 - Tue Aug 13 06:48:23 2013 ; henkp
 
 =end man
 
@@ -1859,7 +1860,7 @@ mirmon(1)
   (c) 2003-2013 Henk P. Penning
   Faculty of Science, Utrecht University
   http://www.staff.science.uu.nl/~penni101/ -- penning@uu.nl
-  mirmon-2.8 - Sat Jan  5 15:09:55 2013 ; henkp
+  mirmon-2.9 - Tue Aug 13 06:48:23 2013 ; henkp
 
 =end text
 
