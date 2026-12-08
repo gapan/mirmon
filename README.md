@@ -6,7 +6,7 @@ last two weeks. It is easy to spot stale or dead mirrors.
 
 ## Authors and versions
 
-Mirmon was written by Henk Penning. His homepage at
+Mirmon was originally written by Henk Penning. His homepage at
 http://www.staff.science.uu.nl/~penni101/ is no longer reachable, and he
 hasn't released a new version since 2.11 in 2016. Every one of his
 releases from 1.38 to 2.11 is kept in this repository, tagged with its
