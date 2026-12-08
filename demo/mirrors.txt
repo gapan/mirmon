@@ -1,0 +1,48 @@
+# Sample mirrors for the side-by-side demo.
+# Columns: profile region url [email]
+# Hosts use the reserved .example TLD; nothing is ever probed.
+#
+# profiles (see make-state.pl):
+#   fresh     synced recently, every probe ok
+#   lagging   synced 1.5 days ago ('oldish')
+#   stale     synced 5 days ago ('old'), probes still ok
+#   failing   probes started failing 3 days ago
+#   hangs     probe timed out
+#   garbage   probe returned something that isn't a timestamp
+#   empty     probe returned an empty line
+#   never     new mirror, never probed successfully
+#   flaky     alternating probe failures
+#   recovered was old for a week, fresh again now
+#   gap       mirmon itself didn't run for a few days ('skip')
+
+fresh     Master http://www.mirmon.example/dist/ admin@mirmon.example
+fresh     Master rsync://rsync.mirmon.example/dist/
+
+fresh     de     http://ftp.uni-a.de.example/pub/mirmon/ mirror@uni-a.de.example
+fresh     de     https://mirror.hosting-b.de.example/mirmon/
+lagging   de     ftp://ftp.c.de.example/pub/mirmon/
+fresh     de     rsync://rsync.d.de.example/mirmon/
+stale     de     http://mirror.e.de.example/mirmon/
+fresh     de     https://mirror.f.de.example/mirmon/
+flaky     de     http://mirror.g.de.example/mirmon/
+fresh     de     https://mirror.h.de.example/mirmon/
+
+fresh     nl     https://mirror.a.nl.example/mirmon/
+recovered nl     ftp://ftp.b.nl.example/pub/mirmon/
+gap       nl     http://mirror.c.nl.example/mirmon/
+
+fresh     us     https://mirrors.a.us.example/mirmon/
+failing   us     http://mirror.b.us.example/mirmon/
+hangs     us     ftp://ftp.c.us.example/mirmon/
+lagging   us     https://mirror.d.us.example/mirmon/
+fresh     us     rsync://mirror.e.us.example/mirmon/
+
+fresh     jp     http://ftp.a.jp.example/pub/mirmon/
+garbage   jp     http://ftp.b.jp.example/pub/mirmon/
+
+fresh     br     https://mirror.a.br.example/mirmon/
+never     br     http://mirror.b.br.example/mirmon/
+
+stale     za     http://mirror.a.za.example/mirmon/
+empty     au     https://mirror.a.au.example/mirmon/
+fresh     gr     https://mirror.a.gr.example/mirmon/
