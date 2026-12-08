@@ -1,10 +1,29 @@
-Upgrading : 
+Upgrading :
 
--- All versions of mirmon use the same state file format, config file format
-   and icon set. You can upgrade safely by just replacing program 'mirmon'.
+-- All versions of mirmon use the same state file format and config file
+   format. You can upgrade safely by just replacing program 'mirmon'.
+   Since 3.0 the report page no longer uses the icon set.
 
 -- It is advisable to update the countries.list :
-   http://www.staff.science.uu.nl/~penni101/mirmon/svn/trunk/countries.list
+   https://github.com/gapan/mirmon/blob/master/countries.list
+
+----------------------------------------------------------------------
+mirmon 3.0 -- 8 December 2026
+
+o New maintainer : George Vlahavas, https://github.com/gapan/mirmon .
+  Versions up to 2.11 were written by Henk Penning.
+
+o The report page is now a self-contained HTML5 page with inline CSS ;
+  it no longer uses the GIF icons. It works on narrow screens and
+  follows the browser's dark mode setting. It shows the same information
+  as before : summary counts, the age histogram, per-region tables with
+  14 day status and probe histories, probe results and a legend.
+
+o Config entry 'icons' is no longer required ; it is still accepted
+  and ignored, so existing config files keep working.
+
+o The source is now Mirmon.pm and mirmon.pl ; script 'build.sh' builds
+  the single-file program 'mirmon' from them.
 
 ----------------------------------------------------------------------
 mirmon 2.11 -- 22 juli 2016

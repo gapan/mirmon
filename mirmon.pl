@@ -535,11 +535,11 @@ The timestamp of the last probe, or 'undef' if the mirror was never probed.
 
 =item * The mirmon repository is here :
 
-  https://svn.science.uu.nl/repos/project.mirmon/trunk/
+  https://github.com/gapan/mirmon
 
-=item * The mirmon tarball is here :
+=item * Release tarballs are here :
 
-  http://www.staff.science.uu.nl/~penni101/mirmon/mirmon.tar.gz
+  https://github.com/gapan/mirmon/releases
 
 =back
 
@@ -557,16 +557,12 @@ To install and configure mirmon, take the following steps :
 For I<DOCUMENTROOT>, substitute the full pathname
 of the document root of your webserver.
 
-=item * Check out the mirmon repository :
+=item * Clone the mirmon repository :
 
   cd /usr/local/src
-  svn checkout REPO mirmon
+  git clone https://github.com/gapan/mirmon.git mirmon
 
-where
-
-  REPO = https://svn.science.uu.nl/repos/project.mirmon/trunk/
-
-or download the package and unpack it.
+or download a release tarball and unpack it.
 
 =item * Chdir to directory mirmon :
 
@@ -575,11 +571,6 @@ or download the package and unpack it.
 =item * Create the (empty) state file :
 
   touch state.txt
-
-=item * Install the icons in the webdir :
-
-  mkdir DOCUMENTROOT/mirmon/icons
-  cp icons/* DOCUMENTROOT/mirmon/icons
 
 =item * Create a mirror list C<mirror_list> ;
 
@@ -601,7 +592,6 @@ The email addresses are optional.
   state state.txt
   countries countries.list
   web_page DOCUMENTROOT/mirmon/index.html
-  icons /mirmon/icons
   probe /usr/bin/wget -q -O - -T %TIMEOUT% -t 1 %URL%TIME.txt
 
 This assumes the project's timestamp is in file C<TIME.txt>.
@@ -621,8 +611,7 @@ The mirmon report should now be in 'DOCUMENTROOT/mirmon/index.html'
 =item * If/when, at a later date, you want to upgrade mirmon :
 
   cd /usr/local/src/mirmon
-  svn status -u
-  svn up
+  git pull
 
 =back
 
@@ -647,13 +636,11 @@ mirmon.pm(3)
 =begin html
 
   <p>
-  &copy; 2003-2016
-  <a href="http://www.staff.science.uu.nl/~penni101/">Henk P. Penning</a>,
-  <a href="http://www.uu.nl/faculty/science/EN/">Faculty of Science</a>,
-  <a href="http://www.uu.nl/">Utrecht University</a>
+  &copy; 2003-2016 Henk P. Penning,
+  Faculty of Science, Utrecht University (original author, up to 2.11)
   <br />
-  mirmon-2.11 - Sat Jul 23 09:12:31 2016 ; henkp ;
-  <a href="http://validator.w3.org/check?uri=referer">verify html</a>
+  &copy; 2026 George Vlahavas (version 3.0 and later),
+  <a href="https://github.com/gapan/mirmon">https://github.com/gapan/mirmon</a>
   </p>
 
 =end html
@@ -662,8 +649,10 @@ mirmon.pm(3)
 
   (c) 2003-2016 Henk P. Penning
   Faculty of Science, Utrecht University
-  http://www.staff.science.uu.nl/~penni101/ -- penning@uu.nl
-  mirmon-2.11 - Sat Jul 23 09:12:31 2016 ; henkp
+  (original author, up to 2.11)
+
+  (c) 2026 George Vlahavas (version 3.0 and later)
+  https://github.com/gapan/mirmon
 
 =end man
 
@@ -671,8 +660,10 @@ mirmon.pm(3)
 
   (c) 2003-2016 Henk P. Penning
   Faculty of Science, Utrecht University
-  http://www.staff.science.uu.nl/~penni101/ -- penning@uu.nl
-  mirmon-2.11 - Sat Jul 23 09:12:31 2016 ; henkp
+  (original author, up to 2.11)
+
+  (c) 2026 George Vlahavas (version 3.0 and later)
+  https://github.com/gapan/mirmon
 
 =end text
 

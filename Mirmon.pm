@@ -4,6 +4,9 @@
 # penning@uu.nl, http://www.staff.science.uu.nl/~penni101/
 # Version 1.1 was donated to the Apache Software Foundation 2003 Jan 28.
 #
+# Copyright (c) 2026 George Vlahavas (version 3.0 and later)
+# https://github.com/gapan/mirmon
+#
 # Permission is hereby granted, free of charge, to any person obtaining a
 # copy of this software and associated documentation files (the "Software"),
 # to deal in the Software without restriction, including without limitation
@@ -1759,13 +1762,11 @@ mirmon(1)
 =begin html
 
   <p>
-  &copy; 2003-2016
-  <a href="http://www.staff.science.uu.nl/~penni101/">Henk P. Penning</a>,
-  <a href="http://www.uu.nl/faculty/science/EN/">Faculty of Science</a>,
-  <a href="http://www.uu.nl/">Utrecht University</a>
+  &copy; 2003-2016 Henk P. Penning,
+  Faculty of Science, Utrecht University (original author, up to 2.11)
   <br />
-  mirmon-2.11 - Sat Jul 23 09:12:31 2016 ; henkp ;
-  <a href="http://validator.w3.org/check?uri=referer">verify html</a>
+  &copy; 2026 George Vlahavas (version 3.0 and later),
+  <a href="https://github.com/gapan/mirmon">https://github.com/gapan/mirmon</a>
   </p>
 
 =end html
@@ -1774,8 +1775,10 @@ mirmon(1)
 
   (c) 2003-2016 Henk P. Penning
   Faculty of Science, Utrecht University
-  http://www.staff.science.uu.nl/~penni101/ -- penning@uu.nl
-  mirmon-2.11 - Sat Jul 23 09:12:31 2016 ; henkp
+  (original author, up to 2.11)
+
+  (c) 2026 George Vlahavas (version 3.0 and later)
+  https://github.com/gapan/mirmon
 
 =end man
 
@@ -1783,8 +1786,10 @@ mirmon(1)
 
   (c) 2003-2016 Henk P. Penning
   Faculty of Science, Utrecht University
-  http://www.staff.science.uu.nl/~penni101/ -- penning@uu.nl
-  mirmon-2.11 - Sat Jul 23 09:12:31 2016 ; henkp
+  (original author, up to 2.11)
+
+  (c) 2026 George Vlahavas (version 3.0 and later)
+  https://github.com/gapan/mirmon
 
 =end text
 

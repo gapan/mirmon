@@ -1,175 +1,161 @@
-Mirmon(3)             User Contributed Perl Documentation            Mirmon(3)
+Mirmon(3)              User Contributed Perl Documentation             Mirmon(3)
 
+NAME
+     Mirmon - OO interface for mirmon objects
 
+SYNOPSIS
+       use Mirmon ;
 
-NNAAMMEE
-       Mirmon - OO interface for mirmon objects
+       $m = Mirmon -> new ( [ $path-to-config ] )
 
-SSYYNNOOPPSSIISS
-         use Mirmon ;
+       $conf  = $m -> conf  ; # a Mirmon::Conf object
+       $state = $m -> state ; # the mirmon state
 
-         $m = Mirmon -> new ( [ $path-to-config ] )
+       for my $url ( keys %$state )
+         { $mirror = $state -> { $url } ; # a Mirmon::Mirror object
+           $mail = $mirror -> mail ;      # contact address
+           $mirror -> age ( time ) ;      # set mirror age
+         }
 
-         $conf  = $m -> conf  ; # a Mirmon::Conf object
-         $state = $m -> state ; # the mirmon state
+     Many class and object methods can be used to get or set attributes :
 
-         for my $url ( keys %$state )
-           { $mirror = $state -> { $url } ; # a Mirmon::Mirror object
-             $mail = $mirror -> mail ;      # contact address
-             $mirror -> age ( time ) ;      # set mirror age
-           }
+       $object -> attribute           # get an atttibute
+       $object -> attribute ( $attr ) # set an atttibute
 
-       Many class and object methods can be used to get or set attributes :
+Mirmon class methods
+     new ( [$path] )
+         Create  a  Mirmon  object from a config file found in $path, or (by de‐
+         fault) in the default list of possible config files.   Related  objects
+         (config, state) are created and initialised.
 
-         $object -> attribute           # get an atttibute
-         $object -> attribute ( $attr ) # set an atttibute
+     verbosity
+         Mirmon  always  reports  errors.  Normally it only reports changes (in‐
+         serts/deletes) found in the mirror_list ; in quiet mode, it doesn't. In
+         verbose mode, it reports progress: the startup and finishing of probes.
 
-MMiirrmmoonn ccllaassss mmeetthhooddss
-       nneeww (( [[$$ppaatthh]] ))
-           Create a Mirmon object from a config file found in $path, or (by
-           default) in the default list of possible config files.  Related
-           objects (config, state) are created and initialised.
+           Mirmon::verbose ( [ $bool ] ) # get/set verbose
+           Mirmon::quiet   ( [ $bool ] ) # get/set quiet
+           Mirmon::debug   ( [ $bool ] ) # get/set debug
 
-       verbosity
-           Mirmon always reports errors. Normally it only reports changes
-           (inserts/deletes) found in the mirror_list ; in _q_u_i_e_t mode, it
-           doesn’t. In _v_e_r_b_o_s_e mode, it reports progress: the startup and fin-
-           ishing of probes.
+Mirmon object methods
+     confReturns Mirmon's Mirmon::Conf object.
 
-             Mirmon::verbose ( [ $bool ] ) # get/set verbose
-             Mirmon::quiet   ( [ $bool ] ) # get/set quiet
-             Mirmon::debug   ( [ $bool ] ) # get/set debug
+     state
+         Returns a hashref "{ url => mirror, ... }", where url is  as  specified
+         in the mirror list and mirror is a Mirmon::Mirror object.
 
-MMiirrmmoonn oobbjjeecctt mmeetthhooddss
-       ccoonnff
-           Returns Mirmon’s Mirmon::Conf object.
+     regions
+         Returns a hashref "{ country_code => country_name, ... }".
 
-       ssttaattee
-           Returns a hashref "{ url => mirror, ... }", where _u_r_l is as speci-
-           fied in the mirror list and _m_i_r_r_o_r is a Mirmon::Mirror object.
+     config_list
+         Returns the list of default locations for config files.
 
-       rreeggiioonnss
-           Returns a hashref "{ country_code => country_name, ... }".
+     get_dates ( $get [, $URL] )
+         Probes all mirrors if $get is "all" ; or a subset if $get is "update" ;
+         or only $URL if $get is "url".
 
-       ccoonnffiigg__lliisstt
-           Returns the list of default locations for config files.
+Mirmon::Conf object methods
+     A  Mirmon::Conf object represents a mirmon conguration.  It is normaly cre‐
+     ated by Mirmon::new().  A specified (or default) config file  is  read  and
+     interpreted.
 
-       ggeett__ddaatteess (( $$ggeett [[,, _$$_UU_RR_LL]] ))
-           Probes all mirrors if $get is "all" ; or a subset if $get is
-           "update" ; or only _$_U_R_L if $get is "url".
+     attribute methods
+         For  every  config file entry, there is an attribute method : web_page,
+         state, countries, mirror_list, probe, project_name, project_url, icons,
+         project_logo,  timeout,  max_probes,  min_poll,   max_poll,   min_sync,
+         max_sync, list_style, put_histo, randomize, add_slash.
 
-MMiirrmmoonn::::CCoonnff oobbjjeecctt mmeetthhooddss
-       A Mirmon::Conf object represents a mirmon conguration.  It is normaly
-       created by _M_i_r_m_o_n_:_:_n_e_w_(_).  A specified (or default) config file is read
-       and interpreted.
+     rootReturns the file name of (the root of) the configuration file(s).
 
-       attribute methods
-           For every config file entry, there is an attribute method :
-           wweebb__ppaaggee, ssttaattee, ccoouunnttrriieess, mmiirrrroorr__lliisstt, pprroobbee, pprroojjeecctt__nnaammee,
-           pprroojjeecctt__uurrll, iiccoonnss, pprroojjeecctt__llooggoo, ttiimmeeoouutt, mmaaxx__pprroobbeess, mmiinn__ppoollll,
-           mmaaxx__ppoollll, mmiinn__ssyynncc, mmaaxx__ssyynncc, lliisstt__ssttyyllee, ppuutt__hhiissttoo, rraannddoommiizzee,
-           aadddd__ssllaasshh.
+     site_url
+         Returns  a  hashref  "{ site => url, ... }", as specified in the mirmon
+         config file.
 
-       rroooott
-           Returns the file name of (the root of) the configuration file(s).
+Mirmon::Mirror object methods
+     A Mirmon::Mirror object represents the last known state of a mirror.  It is
+     normaly created by Mirmon::new() from the state file, as specified  in  the
+     mirmon config file.  Mirmon::Mirror objects can be used to probe mirrors.
 
-       ssiittee__uurrll
-           Returns a hashref "{ site => url, ... }", as specified in the mir-
-           mon config file.
+   attribute methods
+     url The url as given in the mirror list.
 
-MMiirrmmoonn::::MMiirrrroorr oobbjjeecctt mmeetthhooddss
-       A Mirmon::Mirror object represents the last known state of a mirror.
-       It is normaly created by _M_i_r_m_o_n_:_:_n_e_w_(_) from the state file, as speci-
-       fied in the mirmon config file.  Mirmon::Mirror objects can be used to
-       probe mirrors.
+     age The  mirror's  timestamp found by the last successful probe, or 'undef'
+         if no probe was ever successful.
 
-       aattttrriibbuuttee mmeetthhooddss
+     last_status
+         The status of the last probe,  or  'undef'  if  the  mirror  was  never
+         probed.
 
+     last_ok_probe
+         The timestamp of the last successful probe or 'undef' if the mirror was
+         never successfully probed.
 
-       uurrll The url as given in the mirror list.
+     probe_history
+         The  probe history is a list of 's' (for success) and 'f' (for failure)
+         characters indicating the result of the probe. New results are appended
+         whenever the mirror is probed.
 
-       aaggee The mirror’s timestamp found by the last successful probe, or
-           ’undef’ if no probe was ever successful.
+     state_history
+         The state history consists of a timestamp, a '-' char, and  a  list  of
+         chars  indicating  a past status: 's' (fresh), 'b' (oldish), 'f' (old),
+         'z' (bad) or 'x' (skip).  The timestamp indicates when the  state  his‐
+         tory  was last updated.  The current status of the mirror is determined
+         by the mirror's age  and  a  few  configuration  parameters  (min_sync,
+         max_sync,  max_poll).   The state history is updated when the mirror is
+         probed.  If the last update of the history was less than 24 hours  ago,
+         the  last status is replaced by the current status.  If the last update
+         of the history was more than 24 hours ago, the current  status  is  ap‐
+         pended  to the history.  One or more 'skip's are inserted, if the time‐
+         stamp is two or more days old (when mirmon hasn't run for more than two
+         days).
 
-       llaasstt__ssttaattuuss
-           The status of the last probe, or ’undef’ if the mirror was never
-           probed.
+     last_probe
+         The timestamp of the last probe, or 'undef' if  the  mirror  was  never
+         probed.
 
-       llaasstt__ookk__pprroobbee
-           The timestamp of the last successful probe or ’undef’ if the mirror
-           was never successfully probed.
+   object methods
+     mirmon
+         Returns the parent Mirmon object.
 
-       pprroobbee__hhiissttoorryy
-           The probe history is a list of ’s’ (for success) and ’f’ (for fail-
-           ure) characters indicating the result of the probe. New results are
-           appended whenever the mirror is probed.
+     state_history_time
+         Returns the time part of the state_history attribute.
 
-       ssttaattee__hhiissttoorryy
-           The state history consists of a timestamp, a ’-’ char, and a list
-           of chars indicating a past status: ’s’ (fresh), ’b’ (oldish), ’f’
-           (old), ’z’ (bad) or ’x’ (skip).  The timestamp indicates when the
-           state history was last updated.  The current status of the mirror
-           is determined by the mirror’s age and a few configuration parame-
-           ters (min_sync, max_sync, max_poll).  The state history is updated
-           when the mirror is probed.  If the last update of the history was
-           less than 24 hours ago, the last status is replaced by the current
-           status.  If the last update of the history was more than 24 hours
-           ago, the current status is appended to the history.  One or more
-           ’skip’s are inserted, if the timestamp is two or more days old
-           (when mirmon hasn’t run for more than two days).
+     state_history_hist
+         Returns the history part of the state_history attribute.
 
-       llaasstt__pprroobbee
-           The timestamp of the last probe, or ’undef’ if the mirror was never
-           probed.
+     type, site, home
+         For  an  url like ftp://www.some.org/path/to/home, the type is ftp, the
+         site is www.some.org, and home is ftp://www.some.org/.
 
-       oobbjjeecctt mmeetthhooddss
+     age_in_days
+         Returns the mirror's age (in fractional days), based  on  the  mirror's
+         timestamp  as  found  by  the  last  successful probe ; or based on the
+         length of the state history if no probe was ever  successful.   Returns
+         'undef' if the mirror was never probed.
 
+     mailReturns the mirror's contact address as specified in the mirror list.
 
-       mmiirrmmoonn
-           Returns the parent Mirmon object.
+     region
+         Returns the mirror's country code as specified in the mirror list.
 
-       ssttaattee__hhiissttoorryy__ttiimmee
-           Returns the _t_i_m_e part of the state_history attribute.
+     start_probe
+         Start a probe for the mirror in non-blocking mode ; returns the associ‐
+         ated (IO::Handle) file handle.  The caller must maintain an association
+         between the handles and the mirror objects.
 
-       ssttaattee__hhiissttoorryy__hhiisstt
-           Returns the _h_i_s_t_o_r_y part of the state_history attribute.
+     finish_probe ( $handle )
+         Sets  the (IO::Handle) $handle to blocking IO ; reads a result from the
+         handle, and updates the state of the mirror.
 
-       ttyyppee, ssiittee, hhoommee
-           For an url like _f_t_p_:_/_/_w_w_w_._s_o_m_e_._o_r_g_/_p_a_t_h_/_t_o_/_h_o_m_e, the ttyyppee is _f_t_p,
-           the ssiittee is _w_w_w_._s_o_m_e_._o_r_g, and hhoommee is _f_t_p_:_/_/_w_w_w_._s_o_m_e_._o_r_g_/.
+SEE ALSO
+     mirmon(1)
 
-       aaggee__iinn__ddaayyss
-           Returns the mirror’s age (in fractional days), based on the mir-
-           ror’s timestamp as found by the last successful probe ; or based on
-           the length of the state history if no probe was ever successful.
-           Returns ’undef’ if the mirror was never probed.
+AUTHOR
+       (c) 2003-2016 Henk P. Penning
+       Faculty of Science, Utrecht University
+       (original author, up to 2.11)
 
-       mmaaiill
-           Returns the mirror’s contact address as specified in the mirror
-           list.
+       (c) 2026 George Vlahavas (version 3.0 and later)
+       https://github.com/gapan/mirmon
 
-       rreeggiioonn
-           Returns the mirror’s country code as specified in the mirror list.
-
-       ssttaarrtt__pprroobbee
-           Start a probe for the mirror in non-blocking mode ; returns the
-           associated (IO::Handle) file handle.  The caller must maintain an
-           association between the handles and the mirror objects.
-
-       ffiinniisshh__pprroobbee (( $$hhaannddllee ))
-           Sets the (IO::Handle) $$hhaannddllee to blocking IO ; reads a result from
-           the handle, and updates the state of the mirror.
-
-SSEEEE AALLSSOO
-       mirmon(1)
-
-
-AAUUTTHHOORR
-         (c) 2003-2016 Henk P. Penning
-         Faculty of Science, Utrecht University
-         http://www.staff.science.uu.nl/~penni101/ -- penning@uu.nl
-         mirmon-2.11 - Sat Jul 23 09:12:31 2016 ; henkp
-
-
-
-perl v5.8.8                       2016-07-23                         Mirmon(3)
+mirmon-3.0                         2026-12-08                          Mirmon(3)
