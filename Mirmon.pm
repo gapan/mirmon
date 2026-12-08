@@ -847,7 +847,8 @@ a:hover { text-decoration: underline; }
 header.top { display: flex; gap: 16px; align-items: center; margin-bottom: 20px; }
 header.top h1 { margin: 0; font-size: 1.7em; font-weight: 650; }
 header.top .meta { color: var(--muted); font-size: .9em; margin-top: 2px; }
-header.top .logo { margin-left: auto; max-height: 64px; }
+header.top .logo { margin-left: auto; flex-shrink: 0; }
+header.top .logo img { display: block; max-height: 64px; max-width: 35vw; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
   padding: 16px 20px; margin: 0 0 18px; }
 .card h2 { margin: 0 0 12px; font-size: 1.1em; }
@@ -1053,7 +1054,7 @@ sub gen_page
     my $NAME = _esc ( $conf -> project_name ) ;
     my $PURL = _esc ( $conf -> project_url ) ;
     my $LOGO = $conf -> project_logo
-      ? sprintf qq(<a href="%s"><img class="logo" src="%s" alt="%s"></a>)
+      ? sprintf qq(<a class="logo" href="%s"><img src="%s" alt="%s"></a>)
           , $PURL, _esc ( $conf -> project_logo ), $NAME
       : '' ;
     my $HEAD = $conf -> htm_head ;
