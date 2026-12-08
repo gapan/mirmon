@@ -12,7 +12,7 @@ use IO::Pipe ;
 use IO::Select ;
 use Net::hostent ;
 
-my $VERSION = Base::Version . ' - Sat Jul 23 09:12:31 2016 - henkp' ;
+my $VERSION = Base::Version ;
 my $DEF_CNF = join ', ', Mirmon -> config_list ;
 my $TIMEOUT = Base::DEF_TIMEOUT ;
 
@@ -249,22 +249,6 @@ The default style is 'plain'.
 
 Specify where the html report page is written.
 
-=item icons I<directory-name>
-
-Specify the directory where the icons can be found,
-relative to the I<web_page>, or relative to the
-DOCUMENTROOT of the web server.
-
-If/when the I<web_page> lives in directory C<.../mirmon/> and
-the icons live in directory C<.../mirmon/icons/>,
-specify
-
-  icons icons
-
-If/when the icons live in C</path/to/DOCUMENTROOT/icons/mirmon/>, specify
-
-  icons /icons/mirmon
-
 =item probe I<program + arguments>
 
 Specify the program+args to probe the mirrors. Example:
@@ -316,6 +300,11 @@ fake domains (like I<backup>) are listed last.
 =head2 optional entries
 
 =over 4
+
+=item icons I<directory-name>
+
+No longer used: the report page needs no images. The entry is still
+accepted, so existing config files keep working.
 
 =item max_probes I<number>
 

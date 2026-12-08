@@ -29,7 +29,7 @@
 use strict ;
 
 our $PRG = 'mirmon' ;
-our $VER = "2.11" ;
+our $VER = "3.0" ;
 
 our $DEF_TIMEOUT = 300 ;
 our $HIST        = 14 ;
@@ -38,7 +38,7 @@ our %APA_TYPES   = () ; $APA_TYPES { $_ } ++ for qw(backup ftp http rsync) ;
 our %GET_OPTS    = () ; $GET_OPTS  { $_ } ++ for qw(all update url) ;
 our $HIST_DELTA  = 24 * 60 * 60 ;
 our $APRX_DELTA  = 300 ;
-our $HOME        = 'http://www.staff.science.uu.nl/~penni101/mirmon/' ;
+our $HOME        = 'https://github.com/gapan/mirmon' ;
 
 package Base ; #####################################################
 
@@ -534,119 +534,6 @@ if ( Mirmon::verbose )
       { $m4h { $handle } -> update ( 0, 'hangs', undef ) ; }
   }
 
-sub img_sf_cnt
-  { my $self = shift ;
-    my $prf  = shift ;
-    my $cnt  = shift ;
-    my $res ;
-    if ( $prf eq 'x' )
-      { sprintf
-          ( '<IMG BORDER=1 SRC="%s/bar.gif" ALT="">'
-          , $self -> conf -> icons
-          ) x $cnt ;
-      }
-    else
-     { sprintf '<IMG BORDER=1 SRC="%s/mm%s%02d.gif" ALT="">'
-         , $self -> conf -> icons, $prf, $cnt ;
-     }
-  }
-
-sub img_sf { my $self = shift ; $self -> img_sf_cnt ( $_[0], 1 ) ; }
-
-sub show_hist
-  { my $self = shift ;
-    my $hst = shift ;
-    if ( $hst =~ /-(.*)$/ ) { $hst = $1 ; }
-    return '' unless $hst =~ m/^[sbfzx]+$/ ;
-    if ( length $hst == $HIST and $hst =~ /^(s*b)s*$/ )
-      { return $self -> img_sf_cnt ( 'sb',  length $1 ) ; }
-    elsif ( length $hst == $HIST and $hst =~ /^(s*f)s*$/ )
-      { return $self -> img_sf_cnt ( 'sf',  length $1 ) ; }
-    elsif ( length $hst == $HIST and $hst =~ /^(s*b)fs*$/ )
-      { return $self -> img_sf_cnt ( 'sbf', length $1 ) ; }
-    my $res = '' ;
-    my $cnt = 1 ;
-    my $prf = substr $hst, 0, 1 ;
-    $hst = substr $hst, 1 ;
-    while ( $hst ne '' )
-      { if ( substr ( $prf, 0, 1 ) eq substr ( $hst, 0, 1 ) )
-          { $cnt ++ ;
-            $hst = substr $hst, 1 ;
-          }
-        else
-          { $res .= $self -> img_sf_cnt ( $prf, $cnt ) ;
-            $prf = substr $hst, 0, 1 ;
-            $hst = substr $hst, 1 ;
-            $cnt = 1 ;
-          }
-      }
-    $res .= $self -> img_sf_cnt ( $prf, $cnt ) if $cnt ;
-    $res ;
-  }
-
-sub gen_histogram_probes
-  { my $self = shift ;
-    my $state = $self -> state ;
-    my %tab = () ;
-    my %bad = () ;
-    my $res = '' ;
-    my $s_cnt = 0 ;
-    my $f_cnt = 0 ;
-    my $hr_min ;
-    my $hr_max ;
-    for my $url ( keys %$state )
-      { my $mirror = $state -> { $url } ;
-        my $lprb = $mirror -> last_probe ;
-        my $stat = $mirror -> last_status ;
-        next if $lprb eq 'undef' ;
-        my $hr = int ( ( $^T - $lprb ) / 3600 + 0.5 ) ;
-        $hr_min = $hr if ! defined $hr_min or $hr < $hr_min ;
-        $hr_max = $hr if ! defined $hr_max or $hr > $hr_max ;
-        if ( $stat eq 'ok' )
-          { $tab { $hr } ++ ; $s_cnt ++ ; }
-        else
-          { $bad { $hr } ++ ; $f_cnt ++ ; }
-      }
-    return BQ 'nothing yet' unless scalar keys %tab ;
-
-    $res = TR
-      ( TH ( 'hours ago' )
-      . TH ( 'succ' )
-      . TH ( 'fail' )
-      . TH sprintf
-          ( '%s %s, %s %s'
-          , $s_cnt , GRN ( 'successful' )
-          , $f_cnt , RED ( 'failed' )
-          )
-      ) ;
-
-    my $max = 0 ;
-    for my $x ( keys %tab )
-      { my $tot = $tab { $x } + ( $bad { $x } || 0 ) ;
-        $max = $tot if $max < $tot ;
-      }
-
-    return BQ "nothing yet" unless $max ;
-
-    for my $hr ( $hr_min .. $hr_max )
-      { my $x = $tab { $hr } || 0 ;
-        my $y = $bad { $hr } || 0 ;
-        my $n = int ( $x / $max * $HIST ) ;
-        my $b = int ( $y / $max * $HIST ) ;
-        $res .= TR
-          ( TDr ( $hr )
-          . TDr ( $x )
-          . TDr ( $y )
-          . TD
-              ( ( $n ? $self -> img_sf_cnt ( 's', $n ) : '' )
-              . ( $b ? $self -> img_sf_cnt ( 'f', $b ) : '' )
-              . ( ( $n + $b ) ? '' : '&nbsp;' )
-              )
-          ) ;
-      }
-    return BQ TAB $res ;
-  }
-
 sub age_avg
   { my $self = shift ;
     my $state = $self -> state ;
@@ -693,6 +580,119 @@ sub age_avg
     return $mean, $median, $stddev ;
   }
 
+################################################################ html page
+
+our %AGE_NAME   = ( s => 'fresh', b => 'oldish', f => 'old', z => 'bad'
+                  , x => 'not checked' ) ;
+our %PROBE_NAME = ( s => 'success', f => 'failure' ) ;
+
+sub _esc
+  { my $x = shift ;
+    $x = '' unless defined $x ;
+    $x =~ s/&/&amp;/g ;
+    $x =~ s/</&lt;/g ;
+    $x =~ s/>/&gt;/g ;
+    $x =~ s/"/&quot;/g ;
+    $x ;
+  }
+
+# timestamp -> ( machine readable, human readable )
+sub _utc
+  { my $t = shift ;
+    my @g = gmtime $t ;
+    my $ymd = sprintf '%04d-%02d-%02d', $g [ 5 ] + 1900, $g [ 4 ] + 1, $g [ 3 ] ;
+    my $hms = sprintf '%02d:%02d:%02d', @g [ 2, 1, 0 ] ;
+    ( "${ymd}T${hms}Z", "$ymd $hms UTC" ) ;
+  }
+
+sub _time_tag
+  { my ( $iso, $txt ) = _utc shift ;
+    qq(<time datetime="$iso">$txt</time>) ;
+  }
+
+# like pr_diff : the age of $time, marked 'late' when older than $limit
+sub _ago
+  { my $time  = shift ;
+    my $limit = shift ;
+    return '<span class="never">never</span>' unless $time =~ /^\d+$/ ;
+    my ( $iso, $txt ) = _utc $time ;
+    my $late = aprx_lt ( $time, $limit ) ? ' late' : '' ;
+    my $val  = $time == $^T ? 'renewed' : pr_interval ( $^T - $time ) ;
+    qq(<time class="ago$late" datetime="$iso" title="$txt">$val</time>) ;
+  }
+
+sub _plural { my ( $n, $w ) = @_ ; sprintf '%d %s%s', $n, $w, $n == 1 ? '' : 's' ; }
+
+# a history string ('sssbf' or 'time-sssbf') as a strip of 14 cells,
+# padded on the left so that 'today' is always the last cell
+sub _strip
+  { my $hist  = shift ;
+    my $names = shift ;
+    my $what  = shift ;
+    $hist =~ s/^\d+-// ;
+    return '' unless $hist =~ /^[sbfzx]+$/ ;
+    $hist = substr $hist, - $HIST if length $hist > $HIST ;
+    my %cnt ; $cnt { $_ } ++ for split //, $hist ;
+    my $label = sprintf '%s, oldest first: %s'
+      , _plural ( length $hist, "last $what" )
+      , join ', ', map { "$cnt{$_} $names->{$_}" } grep $cnt { $_ }, qw(s b f z x)
+      ;
+    my $cells = '<i></i>' x ( $HIST - length $hist ) ;
+    $cells .= join '', map { qq(<i class="$_"></i>) } split //, $hist ;
+    qq(<span class="strip" role="img" aria-label="$label" title="$label">$cells</span>) ;
+  }
+
+sub _status
+  { my $stat = shift ;
+    return '<span class="st ok">ok</span>' if $stat eq 'ok' ;
+    ( my $txt = $stat ) =~ s/_/ /g ; # already html-quoted by finish_probe
+    qq(<span class="st err">$txt</span>) ;
+  }
+
+sub gen_histogram_probes
+  { my $self  = shift ;
+    my $state = $self -> state ;
+    my ( %ok, %bad, $s_cnt, $f_cnt, $hr_min, $hr_max ) ;
+    $s_cnt = $f_cnt = 0 ;
+    for my $mirror ( values %$state )
+      { my $lprb = $mirror -> last_probe ;
+        next if $lprb eq 'undef' ;
+        my $hr = int ( ( $^T - $lprb ) / 3600 + 0.5 ) ;
+        $hr_min = $hr if ! defined $hr_min or $hr < $hr_min ;
+        $hr_max = $hr if ! defined $hr_max or $hr > $hr_max ;
+        if ( $mirror -> last_status eq 'ok' )
+          { $ok { $hr } ++ ; $s_cnt ++ ; }
+        else
+          { $bad { $hr } ++ ; $f_cnt ++ ; }
+      }
+    return '<p class="muted">nothing yet</p>' unless defined $hr_min ;
+
+    my $max = 0 ;
+    for my $hr ( $hr_min .. $hr_max )
+      { my $tot = ( $ok { $hr } || 0 ) + ( $bad { $hr } || 0 ) ;
+        $max = $tot if $tot > $max ;
+      }
+
+    my $res = sprintf
+      qq(<p class="muted">%d successful, %d failed, by hours since the probe</p>\n)
+      , $s_cnt, $f_cnt ;
+    $res .= qq(<div class="probes">\n) ;
+    for my $hr ( $hr_min .. $hr_max )
+      { my $x = $ok  { $hr } || 0 ;
+        my $y = $bad { $hr } || 0 ;
+        $res .= sprintf
+          qq(<span class="hr">%dh</span>)
+        . qq(<span class="pbar"><i class="s" style="width:%.1f%%"></i>)
+        . qq(<i class="f" style="width:%.1f%%"></i></span>)
+        . qq(<span class="num">%s</span>\n)
+          , $hr, 100 * $x / $max, 100 * $y / $max
+          , join ' · '
+              , ( $x ? "$x ok" : () ), ( $y ? qq(<b>$y failed</b>) : () )
+          ;
+      }
+    $res . "</div>\n" ;
+  }
+
 sub legend
   { my $self = shift ;
     my $conf = $self -> conf ;
@@ -700,111 +700,44 @@ sub legend
     my $max_sync = $conf -> max_sync ;
     my $min_poll = $conf -> min_poll ;
     my $max_poll = $conf -> max_poll ;
+    my $age1 = pr_interval $conf -> max_age1 ;
+    my $age2 = pr_interval $conf -> max_age2 ;
+    my $vrfy = pr_interval $conf -> max_vrfy ;
 
-    return <<LEGENDA ;
-<H3>legend</H3>
-
-<H4><I>project</I> site -- home</H4>
-
-<BLOCKQUOTE>
-<B><I>project</I> site</B> is an url.
-The <B>href</B> is the href for the site in the list of mirrors,
-usually the root of the mirrored file tree.
-The <B>text</B> is the <I>site</I> of that url.
-<P>
-<B>home</B> (represented by the <B>@</B>-symbol) is an url
-pointing to the document root of the site. This pointer is
-useful if the <B><I>project</I> site</B> url is invalid,
-possibly because the mirror site moved the archive.
-</BLOCKQUOTE>
-
-<H4>type</H4>
-
-<BLOCKQUOTE>
-Indicates the type (<B>ftp</B> or <B>http</B>) of
-the <B><I>project</I> site</B> and <B>home</B> urls.
-</BLOCKQUOTE>
-
-<H4>mirror age, daily stats</H4>
-
-<BLOCKQUOTE>
-The <B>mirror age</B> is based upon the last successful probe.
-<P>
-Once a day the status of a mirror site is determined.
-The status (represented by a colored block) is appended
-to the <B>right</B> of the status history (<I>right</I>
-is <I>recent</I>). More precise, the status block is appended
-if the last status block was appended 24 (or more) hours ago.
-<P>The status of a mirror depends on its age and a few
-configuration parameters :
-<BLOCKQUOTE>
-<TABLE BORDER=1 CELLPADDING=5>
-<TR>
-  <TH ROWSPAN=3>status</TH>
-  <TH COLSPAN=4>age</TH>
-</TR>
-<TR>
-  <TH COLSPAN=2 BGCOLOR=YELLOW>this project</TH>
-  <TH COLSPAN=2 BGCOLOR=AQUA>in general</TH>
-</TR>
-<TR>
-  <TH BGCOLOR=YELLOW>min</TH>
-  <TH BGCOLOR=YELLOW>max</TH>
-  <TH BGCOLOR=AQUA>min</TH>
-  <TH BGCOLOR=AQUA>max</TH>
-</TR>
-<TR>
-  <TH><FONT COLOR=GREEN>fresh</FONT></TH>
-  <TD BGCOLOR=YELLOW ALIGN=CENTER>0</TD>
-  <TD BGCOLOR=YELLOW ALIGN=CENTER>$min_sync + $max_poll</TD>
-  <TD BGCOLOR=AQUA   ALIGN=CENTER>0</TD>
-  <TD BGCOLOR=AQUA   ALIGN=CENTER>min_sync + max_poll</TD>
-</TR>
-<TR>
-  <TH><FONT COLOR=BLUE>oldish</FONT></TH>
-  <TD BGCOLOR=YELLOW ALIGN=CENTER>$min_sync + $max_poll</TD>
-  <TD BGCOLOR=YELLOW ALIGN=CENTER>$max_sync + $max_poll</TD>
-  <TD BGCOLOR=AQUA   ALIGN=CENTER>min_sync + max_poll</TD>
-  <TD BGCOLOR=AQUA   ALIGN=CENTER>max_sync + max_poll</TD>
-</TR>
-<TR>
-  <TH><FONT COLOR="RED">old</FONT></TH>
-  <TD BGCOLOR=YELLOW ALIGN=CENTER>$max_sync + $max_poll</TD>
-  <TD BGCOLOR=YELLOW ALIGN=CENTER>&infin;</TD>
-  <TD BGCOLOR=AQUA   ALIGN=CENTER>max_sync + max_poll</TD>
-  <TD BGCOLOR=AQUA   ALIGN=CENTER>&infin;</TD>
-</TR>
-<TR>
-  <TH><FONT COLOR=BLACK>bad</FONT></TH>
-  <TH COLSPAN=4 BGCOLOR=BLACK>
-    <FONT COLOR=WHITE>the site or mirror tree was never found</FONT></TH>
-</TR>
-</TABLE>
-</BLOCKQUOTE>
-</BLOCKQUOTE>
-
-<H4>last probe, probe stats</H4>
-
-<BLOCKQUOTE>
-<B>Last probe</B> indicates when the last successful probe was made.
-<B>Probe stats</B> gives the probe history (<I>right</I> is <I>recent</I>).
-A probe is either a
-<FONT COLOR=GREEN><B>success</B></FONT> or a
-<FONT COLOR=RED><B>failure</B></FONT>.
-</BLOCKQUOTE>
-
-<H4>last stat</H4>
-
-<BLOCKQUOTE>
-<B>Last stat</B> gives the status of the last probe.
-</BLOCKQUOTE>
-
-LEGENDA
-  }
-
-sub _ths
-  { return '' unless my $ths = shift ;
-    $ths == 1 ? TH '' : "<TH COLSPAN=$ths></TH>\n" ;
+    return <<LEGEND ;
+<details class="card legend">
+<summary>How to read this page</summary>
+<dl>
+<dt>Mirror</dt>
+<dd>Links to the mirrored tree, as given in the mirror list.
+<em>home</em> links to the root of the site, which helps when a mirror
+has moved its archive. rsync mirrors are shown as <code>host::module</code>.</dd>
+<dt>Age</dt>
+<dd>How old the mirror's content was at its last successful probe.
+Once a day the mirror's status is added to the strip below it;
+the newest day is on the right.
+<table>
+<thead><tr><th>status</th><th>age</th><th>here</th></tr></thead>
+<tbody>
+<tr><td><i class="key s"></i> fresh</td><td>up to min_sync + max_poll</td>
+  <td>up to $min_sync + $max_poll ($age1)</td></tr>
+<tr><td><i class="key b"></i> oldish</td><td>up to max_sync + max_poll</td>
+  <td>up to $max_sync + $max_poll ($age2)</td></tr>
+<tr><td><i class="key f"></i> old</td><td>more than max_sync + max_poll</td>
+  <td>more than $age2</td></tr>
+<tr><td><i class="key z"></i> bad</td><td colspan="2">the site or mirror tree was never found</td></tr>
+<tr><td><i class="key x"></i> not checked</td><td colspan="2">mirmon didn't run that day</td></tr>
+</tbody>
+</table></dd>
+<dt>Last good probe</dt>
+<dd>Time since the last successful probe, in red when it is more than
+min_poll + max_poll ($vrfy) ago. The strip shows the last probes:
+<i class="key s"></i> success, <i class="key f"></i> failure.</dd>
+<dt>Last probe</dt>
+<dd>The result of the most recent probe.</dd>
+</dl>
+</details>
+LEGEND
   }
 
 sub gen_histogram
@@ -822,170 +755,172 @@ sub gen_histogram
       : 25
       ) ;
     my $MAX_O = $conf -> max_age2 ;
-    my $MAX_o = int ( $MAX_O / 3600 + 0.5 ) ;
-    my $H = 18 ;
-    my %W   = ( 'old' => 1, 'ded' => 1, 'bad' => 1 ) ;
-    my %Wmx = ( 'old' => 5, 'ded' => 3, 'bad' => 3 ) ;
-    my %tab ;
-    my %hst ;
-    my $res ;
-    for ( my $x = 0 ; $x < $MAX_h ; $x ++ ) { $tab { $x } = 0 ; }
-    $tab { old } = 0 ; $tab { ded } = 0 ; $tab { bad } = 0 ;
-    for my $url ( keys %$state )
-      { my $time = $state -> { $url } -> age ;
+    my @hr = ( 0 ) x $MAX_h ;
+    my %n  = ( s => 0, b => 0, f => 0, z => 0 ) ;
+    for my $mirror ( values %$state )
+      { my $time = $mirror -> age ;
         if ( $time =~ /^\d+$/ )
-          { my $s  = $^T - $time ;
-            my $hr = int ( $s / $MAX_H * ( $MAX_h - 1 ) + 0.5 ) ;
-            if    ( $s <= $MAX_H ) { $tab { $hr  } ++ ; }
-            elsif ( $s <= $MAX_O ) { $tab { old } ++ ; }
-            else                   { $tab { ded } ++ ; }
+          { my $s = $^T - $time ;
+            $s = 0 if $s < 0 ;
+            if    ( $s <= $MAX_H )
+              { $hr [ int ( $s / $MAX_H * ( $MAX_h - 1 ) + 0.5 ) ] ++ ;
+                $n { s } ++ ;
+              }
+            elsif ( $s <= $MAX_O ) { $n { b } ++ ; }
+            else                   { $n { f } ++ ; }
           }
         else
-          { $tab { bad } ++ ; }
+          { $n { z } ++ ; }
       }
     my $max = 0 ;
-    for ( grep ! exists $Wmx { $_ }, keys %tab )
-      { $max = $tab { $_ } if $tab { $_ } > $max ; }
+    for ( @hr, @n { qw(b f z) } ) { $max = $_ if $_ > $max ; }
+    return '' unless $max ;
 
-    my %bad ;
+    my $bar = sub
+      { my ( $cls, $v, $title ) = @_ ;
+        sprintf qq(<span class="bar %s%s" style="--h:%.1f%%" title="%s"></span>)
+          , $cls, ( $v ? '' : ' zero' ), 100 * $v / $max, $title ;
+      } ;
 
-    for my $aux ( keys %Wmx )
-      { $bad { $aux } = $tab { $aux } ;
-        if ( $bad { $aux } > $max )
-          { $W { $aux } = $Wmx { $aux } ;
-            my $d = int ( $bad { $aux } / $W { $aux } ) ;
-            for ( my $i = 1 ; $i < $W { $aux } ; $i++ )
-              { $tab { $aux . $i } = $d ;
-                if ( $bad { $aux } % $Wmx { $aux } > $i )
-                  { $tab { $aux . $i } ++ ;
-                    $tab { $aux } -- ;
-                  }
-              }
-            $tab { $aux } -= ( $W { $aux } - 1 ) * $d ;
-            $max = $tab { $aux } if $max < $tab { $aux } ;
-          }
+    my $fresh = '' ;
+    for my $i ( 0 .. $MAX_h - 1 )
+      { $fresh .= $bar -> ( 's', $hr [ $i ], sprintf '%s, age about %s'
+          , _plural ( $hr [ $i ], 'site' )
+          , pr_interval ( $i * $MAX_H / ( $MAX_h - 1 ) ) ) ;
       }
-
-#   if ( $opt{v} )
-#     { for my $hr ( keys %tab )
-#         { printf "tab '%s' = '%s'\n", $hr, $tab { $hr } ; }
-#     }
-
-    return 'nothing yet' unless $max ;
-    $H = $max if 8 <= $max and $max <= 26 ;
-    for ( keys %tab )
-      { $hst { $_ } = int ( $H * $tab { $_ } / $max + 0.5 ) ; }
-    my @keys = sort { $a <=> $b } grep /^\d+$/, keys %hst ;
-    my $tab_hr = 0 ;
-    for my $hr ( @keys ) { $tab_hr += $tab { $hr } ; }
-    push @keys
-      , grep ( m/^old/, sort keys %tab )
-      , grep ( m/^ded/, sort keys %tab )
-      , grep ( m/^bad/, sort keys %tab )
-      ;
-    my $img_bar = sprintf '<IMG SRC="%s/bar.gif" ALT="" BORDER=0>'
-      , $conf -> icons ;
-    my %img = ( bar => $img_bar ) ;
-    for my $col ( qw(s b f z) ) { $img { $col } = $self -> img_sf ( $col ) ; }
-
-    for ( my $h = $H ; $h > 0 ; $h -- )
-      { $res .= "<TR>\n" ;
-        $res .= sprintf "<TH ROWSPAN=3 VALIGN=\"TOP\">&uarr;</TH>\n"
-          if $h == $H ;
-        $res .= sprintf '<TD ROWSPAN=%d ALIGN="CENTER">%s</TD>' . "\n"
-          , $H-6, NSS ( $max ) if $h == $H - 3 ;
-        $res .= sprintf "<TH ROWSPAN=3 VALIGN=\"BOTTOM\">&darr;</TH>\n"
-          if $h == 3 ;
-        my $ths = 0 ;
-        for my $x ( @keys )
-          { my $col =
-              ( ( $hst { $x } >= $h )
-              ? ( $x =~ /^\d+$/
-                ? 's'
-                : ( $x =~ /^old/ ? 'b' : ( $x =~ /^ded/ ? 'f' : 'z' ) )
-                )
-              : ( ( $h == 1 and $hst { $x } == 0 ) ? 'bar' : '' )
-              ) ;
-            if ( $col )
-              { $res .= _ths $ths ; $ths = 0 ; $res .= TH $img { $col } ; }
-            else
-              { $ths ++ ; }
-          }
-        $res .= _ths ( $ths ) . "</TR>\n" ;
-      }
-
-    my $HR = '<HR SIZE=2 WIDTH="95%%" NOSHADE>' ;
-
-    $res .= "<TR>\n" ;
-    $res .= sprintf "<TD COLSPAN=%d>$HR</TD>\n", 1 ;
-    $res .= sprintf "<TD COLSPAN=%d>$HR</TD>\n", $MAX_h ;
-    $res .= sprintf "<TD COLSPAN=%d>$HR</TD>\n", $W { old } ;
-    $res .= sprintf "<TD COLSPAN=%d>$HR</TD>\n", $W { ded } ;
-    $res .= sprintf "<TD COLSPAN=%d>$HR</TD>\n", $W { bad } ;
-    $res .= "</TR>\n" ;
-
-    $res .= "<TR>\n" ;
-    $res .= '<TD ALIGN="CENTER">&nbsp;<B>age</B>&nbsp;&rarr;&nbsp;</TD>' ;
-
-    $res .= "<TH>|</TH>\n" ;
-    $res .= sprintf
-      ( '<TD COLSPAN=%d ALIGN="CENTER">'
-      . '&larr;&nbsp; 0 &le; <B>age</B> &le; %s &nbsp;&rarr;'
-      . "</TD>\n"
-      , $MAX_h - 2, pr_interval ( $MAX_H )
-      )
-      ;
-    $res .= "<TH>|</TH>\n" ;
-    $res .= sprintf
-      ( '<TD ALIGN="CENTER" COLSPAN=%d>'
-      . '&nbsp;%sh&nbsp;&lt;&nbsp;%s&nbsp;&le;&nbsp;%sh&nbsp;'
-      . "</TD>\n"
-      , $W { old }, int($MAX_H/60/60) , BLD ( 'age' ), $MAX_o
+    my $o_lo = int ( $MAX_H / 3600 ) ;
+    my $o_hi = int ( $MAX_O / 3600 + 0.5 ) ;
+    my @grp =
+      ( [ 's', $fresh, "0 – $o_lo hours", $n { s } ]
+      , [ 'b', $bar -> ( 'b', $n { b }, _plural ( $n { b }, 'site' ) )
+        , "$o_lo – $o_hi hours", $n { b } ]
+      , [ 'f', $bar -> ( 'f', $n { f }, _plural ( $n { f }, 'site' ) )
+        , "old", $n { f } ]
+      , [ 'z', $bar -> ( 'z', $n { z }, _plural ( $n { z }, 'site' ) )
+        , "never reached", $n { z } ]
       ) ;
-    $res .= sprintf
-      ( '<TD ALIGN="CENTER" COLSPAN=%d>'
-      . '&nbsp;<FONT COLOR="RED">old</FONT>&nbsp;'
-      . "</TD>\n"
-      , $W { ded }
-      ) ;
-    $res .= sprintf
-      ( '<TD ALIGN="CENTER" COLSPAN=%d>'
-      . '&nbsp;<FONT COLOR="RED">bad</FONT>&nbsp;'
-      . "</TD>\n"
-      , $W { bad }
-      ) ;
-    $res .= "</TR>\n" ;
 
-    my $FRMT = '<TD ALIGN="CENTER" COLSPAN=%d>&nbsp;%s&nbsp;</TD>' ;
-
-    $res .= "<TR>\n" ;
-    $res .= sprintf "$FRMT\n", 1,  NSS scalar keys %$state ;
-    $res .= "<TH>|</TH>\n" ;
-    $res .= sprintf "$FRMT\n", $MAX_h - 2, NSS $tab_hr ;
-    $res .= "<TH>|</TH>\n" ;
-    $res .= sprintf "$FRMT\n", $W { old }, NSS $bad { old } ;
-    $res .= sprintf "$FRMT\n", $W { ded }, NSS $bad { ded } ;
-    $res .= sprintf "$FRMT\n", $W { bad }, NSS $bad { bad } ;
-    $res .= "</TR>\n" ;
-
-    $res = "<TABLE CELLSPACING=0 CELLPADDING=1 BORDER=0>\n$res\n</TABLE>\n" ;
-    $res = sprintf "<TABLE CELLPADDING=5 BORDER=4>%s</TABLE>\n"
-       , "<TR><TH>\n$res\n</TH></TR>" ;
-    my $units = join ' '
-      , $self -> img_sf ( 's' ) , $self -> img_sf ( 'b' )
-      , $self -> img_sf ( 'f' ) , $self -> img_sf ( 'z' )
-      ;
-    if ( $max == $H )
-      { $res .= sprintf "<BR>units %s represent one mirror site.\n"
-          , $units ;
-      }
-    else
-      { $res .= sprintf "<BR>each %s unit represents %s mirror sites.\n"
-          , $units, sprintf ( "%.1f", $max / $H ) ;
-      }
-    return H2 ( NAM 'age-histogram', 'age histogram' )
-      . BQ $res ;
+    my $res = sprintf qq(<div class="histo" style="grid-template-columns:%dfr 3fr 3fr 3fr">\n)
+      , $MAX_h ;
+    $res .= qq(<div class="g g$_->[0]">$_->[1]</div>\n) for @grp ;
+    $res .= sprintf qq(<div class="l">%s<b>%s</b></div>\n), $_->[2], _plural ( $_->[3], 'site' )
+      for @grp ;
+    $res .= "</div>\n" ;
+    $res .= sprintf qq(<p class="muted">The tallest bar is %s. Fresh mirrors are grouped by age in hours.</p>\n)
+      , _plural ( $max, 'site' ) ;
+    qq(<section class="card" id="age-histogram">\n<h2>Mirror age</h2>\n$res</section>\n) ;
   }
+
+our $CSS = <<'CSS' ;
+:root {
+  --bg: #f5f6f8; --card: #fff; --text: #1d2330; --muted: #667085;
+  --line: #e2e5ea; --accent: #2457d6; --head: #f0f2f5;
+  --s: #2f9e5b; --b: #e3a008; --f: #d64545; --z: #4b5160; --x: #c9ced6;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1217; --card: #171b22; --text: #e6e9ef; --muted: #98a2b3;
+    --line: #2a303a; --accent: #7aa7ff; --head: #1d222b;
+    --s: #3fb96f; --b: #f0b429; --f: #f06262; --z: #8a909c; --x: #3a404b;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 40px; }
+header.top { display: flex; gap: 16px; align-items: center; margin-bottom: 20px; }
+header.top h1 { margin: 0; font-size: 1.7em; font-weight: 650; }
+header.top .meta { color: var(--muted); font-size: .9em; margin-top: 2px; }
+header.top .logo { margin-left: auto; max-height: 64px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 16px 20px; margin: 0 0 18px; }
+.card h2 { margin: 0 0 12px; font-size: 1.1em; }
+.muted { color: var(--muted); font-size: .88em; margin: 8px 0 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px; margin-bottom: 12px; }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+  padding: 12px 16px; border-top: 4px solid var(--line); }
+.stat b { display: block; font-size: 1.8em; font-weight: 650; line-height: 1.1; }
+.stat span { color: var(--muted); font-size: .85em; }
+.stat.s { border-top-color: var(--s); } .stat.b { border-top-color: var(--b); }
+.stat.f { border-top-color: var(--f); } .stat.z { border-top-color: var(--z); }
+.summary { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: .9em; }
+.summary .st { margin-left: 4px; }
+.histo { display: grid; grid-template-rows: 150px auto; column-gap: 14px; }
+.g { display: flex; align-items: flex-end; justify-content: center; gap: 2px;
+  border-bottom: 1px solid var(--line); }
+.bar { flex: 1; height: var(--h); min-height: 2px; border-radius: 2px 2px 0 0; }
+.g:not(.gs) .bar { flex: 0 1 60%; }
+.bar.zero { background: var(--line) !important; }
+.bar.s { background: var(--s); } .bar.b { background: var(--b); }
+.bar.f { background: var(--f); } .bar.z { background: var(--z); }
+.l { text-align: center; font-size: .85em; color: var(--muted); padding-top: 6px; }
+.l b { display: block; color: var(--text); font-weight: 600; }
+nav.regions { display: flex; flex-wrap: wrap; gap: 6px; }
+nav.regions a { border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px;
+  font-size: .88em; color: var(--text); background: var(--card); }
+nav.regions a:hover { border-color: var(--accent); text-decoration: none; }
+nav.regions a span { color: var(--muted); margin-left: 4px; }
+.table-wrap { overflow-x: auto; padding: 0; }
+table.mirrors { width: 100%; border-collapse: collapse; font-size: .92em; }
+table.mirrors th, table.mirrors td { padding: 8px 12px; text-align: left; vertical-align: top; }
+table.mirrors thead th { background: var(--head); font-weight: 600; border-bottom: 1px solid var(--line);
+  white-space: nowrap; }
+table.mirrors thead small { display: block; font-weight: 400; color: var(--muted); }
+table.mirrors tbody tr + tr td { border-top: 1px solid var(--line); }
+table.mirrors tr.region th { background: var(--head); border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line); font-size: 1em; padding: 7px 12px; }
+table.mirrors tr.region th span { color: var(--muted); font-weight: 400; margin-left: 8px; font-size: .9em; }
+table.mirrors tbody { scroll-margin-top: 12px; }
+td.site { border-left: 4px solid transparent; }
+tr.age-b td.site { border-left-color: var(--b); }
+tr.age-f td.site { border-left-color: var(--f); }
+tr.age-z td.site { border-left-color: var(--z); }
+td.site .home { font-size: .8em; margin-left: 6px; color: var(--muted); }
+.type { font: .78em ui-monospace, SFMono-Regular, Menlo, monospace; padding: 1px 6px;
+  border: 1px solid var(--line); border-radius: 4px; color: var(--muted); }
+td.h { white-space: nowrap; }
+.ago, .never { display: block; }
+.ago.late, .never { color: var(--f); font-weight: 600; }
+.strip { display: inline-flex; gap: 2px; margin-top: 4px; }
+.strip i, i.key { display: inline-block; width: 9px; height: 12px; border-radius: 2px;
+  background: transparent; }
+.strip i { box-shadow: inset 0 0 0 1px var(--line); }
+.strip i[class], i.key { box-shadow: none; }
+.strip i.s, i.key.s { background: var(--s); } .strip i.b, i.key.b { background: var(--b); }
+.strip i.f, i.key.f { background: var(--f); } .strip i.z, i.key.z { background: var(--z); }
+.strip i.x, i.key.x { background: repeating-linear-gradient(45deg, var(--x) 0 2px, transparent 2px 4px);
+  box-shadow: inset 0 0 0 1px var(--x); }
+i.key { vertical-align: -1px; }
+.st { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .85em; font-weight: 600; }
+.st.ok { color: var(--s); background: color-mix(in srgb, var(--s) 14%, transparent); }
+.st.err { color: var(--f); background: color-mix(in srgb, var(--f) 14%, transparent); }
+.probes { display: grid; grid-template-columns: 3.5em 1fr 10em; gap: 4px 10px;
+  align-items: center; font-size: .88em; margin-top: 10px; }
+.probes .hr { text-align: right; color: var(--muted); }
+.pbar { display: flex; height: 12px; }
+.pbar i { display: block; height: 100%; }
+.pbar i.s { background: var(--s); border-radius: 2px 0 0 2px; }
+.pbar i.f { background: var(--f); border-radius: 0 2px 2px 0; }
+.probes .num b { color: var(--f); font-weight: 600; }
+.legend summary { cursor: pointer; font-weight: 600; }
+.legend dl { margin: 12px 0 0; }
+.legend dt { font-weight: 600; margin-top: 10px; }
+.legend dd { margin: 2px 0 0; color: var(--muted); }
+.legend table { border-collapse: collapse; margin: 8px 0; color: var(--text); font-size: .92em; }
+.legend th, .legend td { border: 1px solid var(--line); padding: 4px 10px; text-align: left; }
+footer { color: var(--muted); font-size: .85em; margin-top: 24px; }
+@media (max-width: 640px) {
+  .wrap { padding: 16px 10px 30px; }
+  header.top h1 { font-size: 1.35em; }
+  .histo { grid-template-rows: 110px auto; column-gap: 6px; }
+  .l { font-size: .72em; }
+  .probes { grid-template-columns: 3em 1fr 7em; }
+}
+CSS
 
 sub gen_page
   { my $self    = shift ;
@@ -997,220 +932,189 @@ sub gen_page
     my $CCS   = $self -> regions ;
     my $TMP = "$PPP.tmp" ;
     my %tab ;
-    my $refs ;
 
-    for my $url ( keys %$state )
-      { my $mirror = $state -> { $url } ;
-        my $reg = $mirror -> region ;
-        push @{ $tab { $reg } }, $mirror ;
-      }
+    for my $mirror ( values %$state )
+      { push @{ $tab { $mirror -> region } }, $mirror ; }
 
-    my $bad = 0 ; my $old = 0 ; my $unr = 0 ;
+    my %age_cnt = ( s => 0, b => 0, f => 0, z => 0 ) ;
     my %stats ;
-    my @stats ;
-    my $ok = 0 ;
-
-    for my $url ( keys %$state )
-      { my $mirror = $state -> { $url } ;
-        my $time = $mirror -> age ;
-        my $stat = $mirror -> last_status ;
+    my $ok  = 0 ;
+    my $unr = 0 ;
+    for my $mirror ( values %$state )
+      { my $stat = $mirror -> last_status ;
         my $vrfy = $mirror -> last_ok_probe ;
+        $age_cnt { $conf -> age_code ( $mirror -> age ) } ++ ;
         if ( $stat eq 'ok' ) { $ok ++ ; } else { $stats { $stat } ++ ; }
-        if ( $time eq 'undef' )
-          { $bad ++ ; }
-        elsif ( 'f' eq $conf -> age_code ( $time ) )
-          { $old ++ ; }
-        if ( $vrfy eq 'undef' or aprx_lt $vrfy, $^T - $conf -> max_vrfy )
-          { $unr ++ ; }
+        $unr ++ if $vrfy eq 'undef' or aprx_lt $vrfy, $^T - $conf -> max_vrfy ;
       }
 
-    my $STAT = sprintf
-        "%d bad -- %d older than %s -- %s unreachable for more than %s"
-      , $bad
-      , $old
-      , pr_interval ( $conf -> max_age2 )
-      , $unr
-      , pr_interval ( $conf -> max_vrfy )
-      ;
+    my $num_mirrors = scalar keys %$state ;
+    my @regs = sort { _cmp_ccs $CCS, $a, $b } keys %tab ;
+    my $num_regions = scalar @regs ;
+    my $age2 = pr_interval $conf -> max_age2 ;
+    my $vrfy = pr_interval $conf -> max_vrfy ;
 
-    my $PROB = 'last probes : ' ;
-    push @stats, "$ok were ok" if $ok ;
+    my $stat_card = sub
+      { my ( $cls, $n, $txt ) = @_ ;
+        qq(<div class="stat $cls"><b>$n</b><span>$txt</span></div>\n) ;
+      } ;
+    my $STATS = qq(<div class="stats">\n)
+      . $stat_card -> ( '', $num_mirrors, 'mirrors in ' . _plural ( $num_regions, 'region' ) )
+      . $stat_card -> ( 's', $age_cnt { s }, 'fresh' )
+      . $stat_card -> ( 'b', $age_cnt { b }, 'oldish' )
+      . $stat_card -> ( 'f', $age_cnt { f }, "old: more than $age2" )
+      . $stat_card -> ( 'z', $age_cnt { z }, 'bad: never reached' )
+      . $stat_card -> ( '', $unr, "no good probe for more than $vrfy" )
+      . "</div>\n" ;
+
+    my @PROB = ( "$ok ok" ) ;
     for my $stat ( sort keys %stats )
-      { ( my $txt = $stat ) =~ s/_/ /g ;
-        push @stats, sprintf "%s had %s" , $stats { $stat } , RED $txt ;
-      }
-    $PROB .= join ', ', @stats ;
+      { push @PROB, sprintf '%d %s', $stats { $stat }, _status $stat ; }
 
     my ( $mean, $median, $stddev ) = $self -> age_avg ;
-    my $AVGS = "mean mirror age is " ;
-    unless ( defined $mean )
-       { $AVGS = "<I>undefined</I>" ; }
-    else
-       { $AVGS .= sprintf "%s", pr_interval $mean ;
-         if ( defined $stddev )
-           { $AVGS .= sprintf ", std_dev %s", pr_interval $stddev ; }
-         $AVGS .= sprintf ", median %s", pr_interval $median ;
-       }
+    my $AVGS = 'undefined' ;
+    if ( defined $mean )
+      { $AVGS = 'mean ' . pr_interval ( $mean ) ;
+        $AVGS .= ', median ' . pr_interval ( $median ) ;
+        $AVGS .= ', std dev ' . pr_interval ( $stddev ) if defined $stddev ;
+      }
+    $STATS .= sprintf
+      qq(<div class="card summary"><span><b>Last probes:</b> %s</span>)
+    . qq(<span><b>Mirror age:</b> %s</span></div>\n)
+      , join ( ', ', @PROB ), $AVGS ;
 
-    for my $reg ( sort keys %tab )
-      { $refs .= sprintf "&nbsp;%s&nbsp;\n"
-          , URL "#$reg", "<FONT SIZE=\"+1\">$reg</FONT>"
-          ;
+    my $region_name = sub
+      { my $reg = shift ;
+        exists $CCS -> { $reg } ? $CCS -> { $reg } : $reg ;
+      } ;
+
+    my $NAV = qq(<nav class="regions card" aria-label="regions">\n) ;
+    for my $reg ( @regs )
+      { $NAV .= sprintf qq(<a href="#%s" title="%s">%s<span>%d</span></a>\n)
+          , _esc ( $reg ), _esc ( $reg ), _esc ( $region_name -> ( $reg ) )
+          , scalar @{ $tab { $reg } } ;
+      }
+    $NAV .= "</nav>\n" ;
+
+    my $ROWS = '' ;
+    for my $reg ( @regs )
+      { my $mirrors = $tab { $reg } ;
+        $ROWS .= sprintf
+          qq(<tbody id="%s">\n<tr class="region"><th colspan="5">%s<span>%s</span></th></tr>\n)
+          , _esc ( $reg ), _esc ( $region_name -> ( $reg ) )
+          , _plural ( scalar @$mirrors, 'site' ) ;
+        for my $mirror ( sort { $a -> cmp ( $b ) } @$mirrors )
+          { my ( $url, $time, $stat, $vrfy, $hstp, $hsts ) = $mirror -> as_list ;
+            my $type = $mirror -> type ;
+            my $site ;
+            if ( $type eq 'rsync' )
+              { ( my $path = $mirror -> path ) =~ s!/$!! ;
+                $site = _esc ( sprintf '%s::%s', $mirror -> site, $path ) ;
+              }
+            else
+              { $site = sprintf qq(<a href="%s" title="%s">%s</a>)
+                  . qq(<a class="home" href="%s" title="root of the site">home</a>)
+                  , _esc ( $url ), _esc ( $url ), _esc ( $mirror -> site )
+                  , _esc ( $mirror -> home ) ;
+              }
+            $ROWS .= sprintf
+              qq(<tr class="age-%s">\n)
+            . qq(  <td class="site">%s</td>\n)
+            . qq(  <td><span class="type">%s</span></td>\n)
+            . qq(  <td class="h">%s%s</td>\n)
+            . qq(  <td class="h">%s%s</td>\n)
+            . qq(  <td>%s</td>\n</tr>\n)
+              , $conf -> age_code ( $time )
+              , $site
+              , _esc ( $type )
+              , _ago ( $time, $^T - $conf -> max_age2 )
+              , _strip ( $hsts, \%AGE_NAME, 'day' )
+              , _ago ( $vrfy, $^T - $conf -> max_vrfy )
+              , _strip ( $hstp, \%PROBE_NAME, 'probe' )
+              , _status ( $stat )
+              ;
+          }
+        $ROWS .= "</tbody>\n" ;
       }
 
-    my $COLS = 5 ;
-    my $NAME = $conf -> project_name ;
+    my $NAME = _esc ( $conf -> project_name ) ;
+    my $PURL = _esc ( $conf -> project_url ) ;
     my $LOGO = $conf -> project_logo
-      ? URL
-          ( $conf -> project_url
-          , sprintf
-              ( '<IMG SRC="%s" ALT="%s" ALIGN="RIGHT" BORDER=0>'
-              , $conf -> project_logo
-              , $conf -> project_name
-              )
-          )
-      : ''
-      ;
-    my $HEAD = $conf -> htm_head . "\n" ;
-    my $HTOP = $conf -> htm_top  . "\n" ;
-    my $FOOT = $conf -> htm_foot . "\n" ;
-    my $TITL = URL $conf -> project_url, $NAME ;
+      ? sprintf qq(<a href="%s"><img class="logo" src="%s" alt="%s"></a>)
+          , $PURL, _esc ( $conf -> project_logo ), $NAME
+      : '' ;
+    my $HEAD = $conf -> htm_head ;
+    my $HTOP = $conf -> htm_top ;
+    my $FOOT = $conf -> htm_foot ;
     my $EXPD = Base::exp_date ;
-    my $DATE = scalar gmtime $^T ;
-    my $LAST = scalar gmtime ( $get ? $^T : ( stat $conf -> state ) [9] ) ;
+    my $DATE = _time_tag $^T ;
+    my $LAST = _time_tag ( $get ? $^T : ( stat $conf -> state ) [ 9 ] ) ;
+    my $VERS = _esc ( $VERSION ) ;
 
     my $histo_top = $self -> gen_histogram ( 'top' ) ;
     my $histo_bot = $self -> gen_histogram ( 'bottom' ) ;
+    my $legend    = $self -> legend ;
+    my $probes    = $self -> gen_histogram_probes ;
 
     open PPP, ">$TMP" or die "can't write $TMP ($!)" ;
-    my $prev_select = select PPP ;
 
-    my $attr1 = "COLSPAN=$COLS BGCOLOR=LIME" ;
-    my $attr2 = 'BGCOLOR=AQUA' ;
-    my $attr3 = "COLSPAN=$COLS BGCOLOR=YELLOW" ;
-
-    my $num_mirrors = scalar keys %$state ;
-    my $num_regions = scalar keys %tab ;
-
-    print <<HEAD ;
-<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
-<HTML>
-<HEAD>
-<TITLE>the status of $NAME mirrors</TITLE>
-<META HTTP-EQUIV="content-type" CONTENT="text/html; charset=utf-8">
-<META HTTP-EQUIV=refresh CONTENT=3600>
-<META HTTP-EQUIV=Expires CONTENT=\"$EXPD\">
+    print PPP <<PAGE ;
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="refresh" content="3600">
+<meta http-equiv="expires" content="$EXPD">
+<title>$NAME mirror status</title>
+<style>
+$CSS</style>
 $HEAD
-</HEAD>
-<BODY BGCOLOR=\"#FFFFFF\">
-$LOGO
-<H2>the status of $TITL mirrors</H2>
-<TABLE BORDER=0 CELLPADDING=2>
-<TR><TD>date</TD><TD>:</TD><TD>$DATE (UTC)</TD></TR>
-<TR><TD>last&nbsp;check</TD>
-  <TD>:</TD>
-  <TD>$LAST (UTC)</TD>
-</TR>
-</TABLE>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div>
+    <h1><a href="$PURL">$NAME</a> mirror status</h1>
+    <div class="meta">generated $DATE · last check $LAST</div>
+  </div>
+  $LOGO
+</header>
 $HTOP
+$STATS
 $histo_top
-<H2>regions</H2>
-<BLOCKQUOTE><CENTER>\n$refs\n</CENTER></BLOCKQUOTE>
-<H2>report</H2>
-<BLOCKQUOTE>
-<TABLE BORDER=2 CELLPADDING=5>
-<TR><TH $attr1>$num_mirrors sites in $num_regions regions</TH></TR>
-<TR><TH $attr1>$STAT</TH></TR>
-<TR><TH $attr1>$PROB</TH></TR>
-<TR><TH $attr1>$AVGS</TH></TR>
-<TR>
-  <TH $attr2>$NAME site -- home</TH>
-  <TH $attr2>type</TH>
-  <TH $attr2>mirror age,<BR>daily stats</TH>
-  <TH $attr2>last probe,<BR>probe stats</TH>
-  <TH $attr2>last stat</TH>
-</TR>
-HEAD
-
-    for my $reg
-      ( sort { _cmp_ccs $CCS, $a, $b } keys %tab )
-#      { ( $CCS -> { $a } ? lc ( $CCS -> { $a } ) : $a )
-#    cmp ( $CCS -> { $b } ? lc ( $CCS -> { $b } ) : $b )
-#      } keys %tab
-#     )
-      { my $mirrors = $tab { $reg } ;
-
-        my $ccs = exists $CCS -> { $reg } ? $CCS -> { $reg } : $reg ;
-        $ccs = NAM $reg,
-          ( scalar @{ $mirrors } > 6
-          ? sprintf "%s&nbsp;&nbsp;-&nbsp;&nbsp;%d sites"
-              , $ccs, scalar @{ $mirrors }
-          : $ccs
-          ) ;
-        printf "<TR><TH $attr3>$ccs</TH></TR>\n" ;
-
-        for my $mirror ( sort { $a -> cmp ( $b ) } @$mirrors )
-          { print "<TR>\n" ;
-            printf "  <TD ALIGN=RIGHT>%s&nbsp;&nbsp;%s</TD>\n  <TD>%s</TD>\n"
-              , $mirror -> url_site
-              , $mirror -> url_home
-              , $mirror -> type
-              ;
-
-            my ( $url, $time, $stat, $vrfy, $hstp, $hsts ) =
-              $mirror -> as_list ;
-            my $pr_time = $time =~ /^\d+$/
-              ? pr_diff $time, $^T - $conf -> max_age2 : '&nbsp;' ;
-            my $pr_last = $vrfy =~ /^\d+$/
-              ? pr_diff $vrfy, $^T - $conf -> max_vrfy : '&nbsp;' ;
-            my $pr_hstp = $self -> show_hist ( $hstp ) ;
-            my $pr_hsts = $self -> show_hist ( $hsts ) ;
-
-            if ( $stat ne 'ok' ) { $stat =~ s/_/ /g ; $stat = RED $stat ; }
-            printf "  <TD ALIGN=RIGHT>%s<BR>%s</TD>\n" , $pr_time, $pr_hsts ;
-            printf "  <TD ALIGN=RIGHT>%s<BR>%s</TD>\n" , $pr_last, $pr_hstp ;
-            printf "  <TD>%s</TD>\n", $stat ;
-            print "</TR>\n" ;
-          }
-      }
-
-    my $legend = $self -> legend ;
-    my $probes = $self -> gen_histogram_probes ;
-    my $mir_img = sprintf
-      '<IMG BORDER=2 ALT=mirmon SRC="%s/mirmon.gif">' , $conf -> icons ;
-
-    print <<TAIL ;
-</TABLE>
-</BLOCKQUOTE>
+$NAV
+<div class="card table-wrap">
+<table class="mirrors">
+<thead><tr>
+  <th>$NAME mirror</th>
+  <th>type</th>
+  <th>age<small>daily status</small></th>
+  <th>last good probe<small>probe history</small></th>
+  <th>last probe</th>
+</tr></thead>
+$ROWS</table>
+</div>
 $histo_bot
+<section class="card">
+<h2>Probe results</h2>
+$probes</section>
 $legend
-<H3>probe results</H3>
-$probes
-<H3>software</H3>
-<BLOCKQUOTE>
-<TABLE>
-<TR>
-  <TH><A HREF=\"$HOME\">$mir_img</A></TH>
-  <TD>$VERSION</TD>
-</TR>
-</TABLE>
-</BLOCKQUOTE>
 $FOOT
-</BODY>
-</HTML>
-TAIL
+<footer>generated by <a href="$HOME">$VERS</a></footer>
+</div>
+</body>
+</html>
+PAGE
 
-    select $prev_select ;
-
-    if ( print PPP "\n" )
-      { close PPP ;
-        if ( -z $TMP )
+    if ( close PPP )
+      { if ( -z $TMP )
           { warn "wrote empty html file; keeping previous version" ; }
         else
           { rename $TMP, $PPP or die "can't rename $TMP, $PPP ($!)" ; }
       }
     else
-      { die "can't print to $TMP ($!)" ; }
+      { die "can't write $TMP ($!)" ; }
   }
 
 package Mirmon::Conf ; #############################################
@@ -1233,11 +1137,12 @@ our %CNF_defaults =
   , htm_foot     => ''
   , htm_head     => ''
   , always_get   => ''
+  , icons        => ''
   ) ;
 
 our @REQ_KEYS =
   qw( web_page state countries mirror_list probe
-      project_name project_url icons
+      project_name project_url
     ) ;
 our %CNF_KEYS ;
 for ( @REQ_KEYS, keys %CNF_defaults ) { $CNF_KEYS { $_ } ++ ; }
