@@ -325,6 +325,51 @@ top right on the page.
   project_logo /icons/apache.gif
   project_logo http://www.apache.org/icons/...
 
+=item theme I<name>
+
+Optionally specify the colour theme of the report page.
+The themes are :
+
+=over 4
+
+=item * default
+
+blue links, green/yellow/red status colours.
+
+=item * classic
+
+plain and square-cornered, close to the look of mirmon 2.x.
+
+=item * warm
+
+paper-like brown and beige tones.
+
+=item * contrast
+
+high contrast, with blue/yellow/orange status colours that are
+easy to tell apart for people with colour blindness.
+
+=back
+
+Each theme has a light and a dark version ; see C<color_scheme>.
+The default theme is 'default'.
+
+  theme classic
+
+To change single colours, override the theme's CSS variables
+(C<--bg>, C<--text>, C<--accent>, C<--s>, C<--f>, ...) with
+C<htm_head> :
+
+  htm_head <style>:root { --accent: #c00; }</style>
+
+=item color_scheme auto|light|dark
+
+Optionally specify whether the report page uses the light or the dark
+version of the theme. With 'auto', it follows the dark mode setting of
+the visitor's browser. The default is 'auto'.
+
+  color_scheme light
+
 =item htm_head I<html>
 
 Optionally specify some HTML to be placed before </HEAD>.

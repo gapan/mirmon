@@ -8,6 +8,23 @@ Upgrading :
    https://github.com/gapan/mirmon/blob/master/countries.list
 
 ----------------------------------------------------------------------
+mirmon 3.1 -- 8 December 2026
+
+o New config entry 'theme' picks the colour theme of the report page :
+  'default', 'classic', 'warm' or 'contrast' (high contrast, colour
+  blind safe). Each theme has a light and a dark version.
+
+o New config entry 'color_scheme' : with 'auto' (the default) the page
+  follows the browser's dark mode setting, as in 3.0 ; 'light' and
+  'dark' force one version.
+
+o The installation guide is now INSTALL.md ; the INSTALLATION section
+  of the man page is removed.
+
+o The HTML versions of the man pages (mirmon.html, mirmon.pm.html)
+  are no longer distributed ; the man and text versions remain.
+
+----------------------------------------------------------------------
 mirmon 3.0 -- 8 December 2026
 
 o New maintainer : George Vlahavas, https://github.com/gapan/mirmon .

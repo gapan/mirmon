@@ -202,6 +202,44 @@ CONFIG FILE
            project_logo /icons/apache.gif
            project_logo http://www.apache.org/icons/...
 
+     theme name
+         Optionally specify the colour theme of the report page.  The themes are
+         :
+
+         •   default
+
+             blue links, green/yellow/red status colours.
+
+         •   classic
+
+             plain and square-cornered, close to the look of mirmon 2.x.
+
+         •   warm
+
+             paper-like brown and beige tones.
+
+         •   contrast
+
+             high contrast, with blue/yellow/orange status colours that are easy
+             to tell apart for people with colour blindness.
+
+         Each  theme  has  a light and a dark version ; see "color_scheme".  The
+         default theme is 'default'.
+
+           theme classic
+
+         To change single colours, override the theme's CSS  variables  ("--bg",
+         "--text", "--accent", "--s", "--f", ...) with "htm_head" :
+
+           htm_head <style>:root { --accent: #c00; }</style>
+
+     color_scheme auto|light|dark
+         Optionally  specify  whether the report page uses the light or the dark
+         version of the theme. With 'auto', it follows the dark mode setting  of
+         the visitor's browser. The default is 'auto'.
+
+           color_scheme light
+
      htm_head html
          Optionally specify some HTML to be placed before </HEAD>.
 
@@ -383,4 +421,4 @@ AUTHOR
        (c) 2026 George Vlahavas (version 3.0 and later)
        https://github.com/gapan/mirmon
 
-mirmon-3.0                         2026-12-08                          MIRMON(1)
+mirmon-3.1                         2026-12-08                          MIRMON(1)

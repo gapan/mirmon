@@ -116,6 +116,16 @@ parallel), `min_poll` and `max_poll` (how often mirrors are probed),
 `timeout` and `project_logo`. The mirmon(1) man page describes all of
 them.
 
+The page has four colour themes: `default`, `classic`, `warm` and
+`contrast`. Each has a light and a dark version. By default the page
+follows the visitor's browser setting. To always use one version, set
+`color_scheme` to `light` or `dark`:
+
+```
+theme        classic
+color_scheme light
+```
+
 ## 6. Run it
 
 Probe every mirror once and write the page:

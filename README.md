@@ -17,6 +17,13 @@ GitHub. They are an independent continuation of mirmon and are not
 affiliated with or endorsed by Henk Penning. Bug reports and pull
 requests are welcome at https://github.com/gapan/mirmon/issues.
 
+## What's new in 3.1
+
+Version 3.1 adds colour themes for the report page. Set `theme` to
+`default`, `classic`, `warm` or `contrast` in the config file, and
+`color_scheme` to `light` or `dark` to turn off the automatic dark
+mode. See [INSTALL.md](INSTALL.md) and the mirmon(1) man page.
+
 ## What's new in 3.0
 
 Version 3.0 replaces the HTML 4 report page and its GIF images with a

@@ -32,7 +32,7 @@
 use strict ;
 
 our $PRG = 'mirmon' ;
-our $VER = "3.0" ;
+our $VER = "3.1" ;
 
 our $DEF_TIMEOUT = 300 ;
 our $HIST        = 14 ;
@@ -735,7 +735,7 @@ the newest day is on the right.
 </tbody>
 </table></dd>
 <dt>Last good probe</dt>
-<dd>Time since the last successful probe, in red when it is more than
+<dd>Time since the last successful probe, highlighted when it is more than
 min_poll + max_poll ($vrfy) ago. The strip shows the last probes:
 <i class="key s"></i> success, <i class="key f"></i> failure.</dd>
 <dt>Last probe</dt>
@@ -824,23 +824,65 @@ sub gen_histogram
     qq(<section class="card" id="age-histogram">\n<h2>Mirror age</h2>\n$res</section>\n) ;
   }
 
-our $CSS = <<'CSS' ;
-:root {
-  --bg: #f5f6f8; --card: #fff; --text: #1d2330; --muted: #667085;
+# Colour themes for the report page, picked with the 'theme' config
+# entry. Each has a light and a dark palette ; 'color_scheme' picks
+# one of them, or lets the browser choose. --r is the corner radius
+# of the cards and --font the page font.
+our %THEMES =
+  ( default =>
+    { light => '--bg: #f5f6f8; --card: #fff; --text: #1d2330; --muted: #667085;
   --line: #e2e5ea; --accent: #2457d6; --head: #f0f2f5;
-  --s: #2f9e5b; --b: #e3a008; --f: #d64545; --z: #4b5160; --x: #c9ced6;
-  color-scheme: light dark;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0f1217; --card: #171b22; --text: #e6e9ef; --muted: #98a2b3;
-    --line: #2a303a; --accent: #7aa7ff; --head: #1d222b;
-    --s: #3fb96f; --b: #f0b429; --f: #f06262; --z: #8a909c; --x: #3a404b;
+  --s: #2f9e5b; --b: #e3a008; --f: #d64545; --z: #4b5160; --x: #c9ced6;'
+    , dark  => '--bg: #0f1217; --card: #171b22; --text: #e6e9ef; --muted: #98a2b3;
+  --line: #2a303a; --accent: #7aa7ff; --head: #1d222b;
+  --s: #3fb96f; --b: #f0b429; --f: #f06262; --z: #8a909c; --x: #3a404b;'
+    }
+  , classic =>
+    { light => '--bg: #fff; --card: #fff; --text: #000; --muted: #555;
+  --line: #c8c8c8; --accent: #0645ad; --head: #e8e8e8;
+  --s: #1a9e1a; --b: #e0b000; --f: #e02020; --z: #555; --x: #ccc;
+  --r: 0; --font: Verdana, Arial, Helvetica, sans-serif;'
+    , dark  => '--bg: #111; --card: #1a1a1a; --text: #eee; --muted: #aaa;
+  --line: #444; --accent: #8ab4f8; --head: #262626;
+  --s: #3cc13c; --b: #f2c200; --f: #ff5050; --z: #999; --x: #444;
+  --r: 0; --font: Verdana, Arial, Helvetica, sans-serif;'
+    }
+  , warm =>
+    { light => '--bg: #f4efe6; --card: #fffaf2; --text: #3b2f24; --muted: #7a6a58;
+  --line: #e3d8c6; --accent: #a0522d; --head: #efe6d8;
+  --s: #5b8c3a; --b: #d09020; --f: #c0392b; --z: #6b5d50; --x: #d8ccb8;'
+    , dark  => '--bg: #1c1814; --card: #25201a; --text: #eadfce; --muted: #a89880;
+  --line: #3a3229; --accent: #e0a070; --head: #2d2720;
+  --s: #7fb356; --b: #e6a93a; --f: #e06a5a; --z: #9a8c7c; --x: #4a4035;'
+    }
+  , contrast =>   # high contrast ; Okabe-Ito colours, safe for colour blindness
+    { light => '--bg: #fff; --card: #fff; --text: #000; --muted: #333;
+  --line: #767676; --accent: #0000c0; --head: #eee;
+  --s: #0072b2; --b: #e69f00; --f: #d55e00; --z: #000; --x: #999;'
+    , dark  => '--bg: #000; --card: #000; --text: #fff; --muted: #ddd;
+  --line: #888; --accent: #9cc8ff; --head: #1a1a1a;
+  --s: #56b4e9; --b: #f0e442; --f: #ff7a3d; --z: #bbb; --x: #666;'
+    }
+  ) ;
+our @COLOR_SCHEMES = qw(auto light dark) ;
+
+# the :root rules for the configured theme and colour scheme
+sub theme_css
+  { my $self = shift ;
+    my $conf = $self -> conf ;
+    my $T = $THEMES { $conf -> theme } ;
+    my $S = $conf -> color_scheme ;
+    my $root = ":root {\n  --r: 10px;\n  --font: system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif;\n" ;
+    return "$root  $T->{dark}\n  color-scheme: dark;\n}\n"  if $S eq 'dark' ;
+    return "$root  $T->{light}\n  color-scheme: light;\n}\n" if $S eq 'light' ;
+    "$root  $T->{light}\n  color-scheme: light dark;\n}\n"
+      . "\@media (prefers-color-scheme: dark) {\n  :root {\n  $T->{dark}\n  }\n}\n" ;
   }
-}
+
+our $CSS = <<'CSS' ;
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text);
-  font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  font: 15px/1.45 var(--font); }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .wrap { max-width: 1180px; margin: 0 auto; padding: 24px 20px 40px; }
@@ -849,13 +891,13 @@ header.top h1 { margin: 0; font-size: 1.7em; font-weight: 650; }
 header.top .meta { color: var(--muted); font-size: .9em; margin-top: 2px; }
 header.top .logo { margin-left: auto; flex-shrink: 0; }
 header.top .logo img { display: block; max-height: 64px; max-width: 35vw; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
   padding: 16px 20px; margin: 0 0 18px; }
 .card h2 { margin: 0 0 12px; font-size: 1.1em; }
 .muted { color: var(--muted); font-size: .88em; margin: 8px 0 0; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 12px; margin-bottom: 12px; }
-.stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
   padding: 12px 16px; border-top: 4px solid var(--line); }
 .stat b { display: block; font-size: 1.8em; font-weight: 650; line-height: 1.1; }
 .stat span { color: var(--muted); font-size: .85em; }
@@ -1058,6 +1100,7 @@ sub gen_page
           , $PURL, _esc ( $conf -> project_logo ), $NAME
       : '' ;
     my $HEAD = $conf -> htm_head ;
+    my $THEME = $self -> theme_css ;
     my $HTOP = $conf -> htm_top ;
     my $FOOT = $conf -> htm_foot ;
     my $EXPD = Base::exp_date ;
@@ -1082,7 +1125,7 @@ sub gen_page
 <meta http-equiv="expires" content="$EXPD">
 <title>$NAME mirror status</title>
 <style>
-$CSS</style>
+$THEME$CSS</style>
 $HEAD
 </head>
 <body>
@@ -1152,6 +1195,8 @@ our %CNF_defaults =
   , htm_head     => ''
   , always_get   => ''
   , icons        => ''
+  , theme        => 'default'
+  , color_scheme => 'auto'
   ) ;
 
 our @REQ_KEYS =
@@ -1256,6 +1301,14 @@ sub check
     unless ( grep $self -> { list_style } eq $_, @LIST_STYLE )
       { $err .= sprintf "error: unknown 'list_style' '%s'\n",
           $self -> list_style ;
+      }
+    unless ( exists $Mirmon::THEMES { $self -> theme } )
+      { $err .= sprintf "error: unknown 'theme' '%s' ; use one of %s\n",
+          $self -> theme, join ', ', sort keys %Mirmon::THEMES ;
+      }
+    unless ( grep $self -> color_scheme eq $_, @Mirmon::COLOR_SCHEMES )
+      { $err .= sprintf "error: unknown 'color_scheme' '%s' ; use one of %s\n",
+          $self -> color_scheme, join ', ', @Mirmon::COLOR_SCHEMES ;
       }
     unless ( grep $self -> put_histo eq $_, @PUT_HGRAM )
       { $err .= sprintf "%s : error: unknown 'put_histo' '%s'\n",

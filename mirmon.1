@@ -133,7 +133,7 @@
 .\" ========================================================================
 .\"
 .IX Title "MIRMON 1"
-.TH MIRMON 1 "2026-12-08" "mirmon-3.0" "User Contributed Perl Documentation"
+.TH MIRMON 1 "2026-12-08" "mirmon-3.1" "User Contributed Perl Documentation"
 .\" For nroff, turn off justification.  Always turn off hyphenation; it makes
 .\" way too many mistakes in technical documents.
 .if n .ad l
@@ -382,6 +382,55 @@ top right on the page.
 .Vb 2
 \&  project_logo /icons/apache.gif
 \&  project_logo http://www.apache.org/icons/...
+.Ve
+.IP "theme \fIname\fR" 4
+.IX Item "theme name"
+Optionally specify the colour theme of the report page.
+The themes are :
+.RS 4
+.IP "\(bu" 4
+default
+.Sp
+blue links, green/yellow/red status colours.
+.IP "\(bu" 4
+classic
+.Sp
+plain and square-cornered, close to the look of mirmon 2.x.
+.IP "\(bu" 4
+warm
+.Sp
+paper-like brown and beige tones.
+.IP "\(bu" 4
+contrast
+.Sp
+high contrast, with blue/yellow/orange status colours that are
+easy to tell apart for people with colour blindness.
+.RE
+.RS 4
+.Sp
+Each theme has a light and a dark version ; see \f(CW\*(C`color_scheme\*(C'\fR.
+The default theme is 'default'.
+.Sp
+.Vb 1
+\&  theme classic
+.Ve
+.Sp
+To change single colours, override the theme's \s-1CSS\s0 variables
+(\f(CW\*(C`\-\-bg\*(C'\fR, \f(CW\*(C`\-\-text\*(C'\fR, \f(CW\*(C`\-\-accent\*(C'\fR, \f(CW\*(C`\-\-s\*(C'\fR, \f(CW\*(C`\-\-f\*(C'\fR, ...) with
+\&\f(CW\*(C`htm_head\*(C'\fR :
+.Sp
+.Vb 1
+\&  htm_head <style>:root { \-\-accent: #c00; }</style>
+.Ve
+.RE
+.IP "color_scheme auto|light|dark" 4
+.IX Item "color_scheme auto|light|dark"
+Optionally specify whether the report page uses the light or the dark
+version of the theme. With 'auto', it follows the dark mode setting of
+the visitor's browser. The default is 'auto'.
+.Sp
+.Vb 1
+\&  color_scheme light
 .Ve
 .IP "htm_head \fIhtml\fR" 4
 .IX Item "htm_head html"

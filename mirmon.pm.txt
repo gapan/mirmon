@@ -158,4 +158,4 @@ AUTHOR
        (c) 2026 George Vlahavas (version 3.0 and later)
        https://github.com/gapan/mirmon
 
-mirmon-3.0                         2026-12-08                          Mirmon(3)
+mirmon-3.1                         2026-12-08                          Mirmon(3)
