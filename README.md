@@ -4,10 +4,27 @@ Mirmon helps administrators in keeping an eye on the mirror sites. In a
 concise graphic format, mirmon shows each site's status history of the
 last two weeks. It is easy to spot stale or dead mirrors.
 
-Mirmon has been written by Henk Penning. Since his old homepage at
-http://www.staff.science.uu.nl/~penni101/
-is now unreachable, and I find it a valuable tool, I thought I'd dump
-the latest tarballs I had here, so they don't get lost.
+## Authors and versions
+
+Mirmon was written by Henk Penning. His homepage at
+http://www.staff.science.uu.nl/~penni101/ is no longer reachable, and he
+hasn't released a new version since 2.11 in 2016. Every one of his
+releases from 1.38 to 2.11 is kept in this repository, tagged with its
+version number and dated from his RELEASE-NOTES.
+
+Version 3.0 and later are maintained by George Vlahavas (gapan), here on
+GitHub. They are an independent continuation of mirmon and are not
+affiliated with or endorsed by Henk Penning. Bug reports and pull
+requests are welcome at https://github.com/gapan/mirmon/issues.
+
+## What's new in 3.0
+
+Version 3.0 replaces the HTML 4 report page and its GIF images with a
+self-contained HTML5 page that works on phones and supports dark mode.
+Everything else is as before: the config file, the state file, the
+probe mechanism and the command line are unchanged, so 3.0 is a drop-in
+replacement for 2.11. The `icons` config entry is no longer needed but
+is still accepted.
 
 ## Mirmon in the wild
 
