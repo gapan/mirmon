@@ -680,12 +680,14 @@ sub gen_histogram_probes
     for my $hr ( $hr_min .. $hr_max )
       { my $x = $ok  { $hr } || 0 ;
         my $y = $bad { $hr } || 0 ;
+        # like the old page : up to $HIST boxes for the busiest hour
+        my $n = int ( $x / $max * $HIST + 0.5 ) ; $n = 1 if $x and ! $n ;
+        my $b = int ( $y / $max * $HIST + 0.5 ) ; $b = 1 if $y and ! $b ;
         $res .= sprintf
           qq(<span class="hr">%dh</span>)
-        . qq(<span class="pbar"><i class="s" style="width:%.1f%%"></i>)
-        . qq(<i class="f" style="width:%.1f%%"></i></span>)
+        . qq(<span class="pbar">%s%s</span>)
         . qq(<span class="num">%s</span>\n)
-          , $hr, 100 * $x / $max, 100 * $y / $max
+          , $hr, '<i class="s"></i>' x $n, '<i class="f"></i>' x $b
           , join ' · '
               , ( $x ? "$x ok" : () ), ( $y ? qq(<b>$y failed</b>) : () )
           ;
@@ -776,10 +778,16 @@ sub gen_histogram
     for ( @hr, @n { qw(b f z) } ) { $max = $_ if $_ > $max ; }
     return '' unless $max ;
 
+    # like the old page : the tallest bar is $H boxes high,
+    # one box per site if that fits, else each box stands for $max / $H sites
+    my $H = $max <= 26 ? $max : 18 ;
     my $bar = sub
       { my ( $cls, $v, $title ) = @_ ;
-        sprintf qq(<span class="bar %s%s" style="--h:%.1f%%" title="%s"></span>)
-          , $cls, ( $v ? '' : ' zero' ), 100 * $v / $max, $title ;
+        my $boxes = int ( $H * $v / $max + 0.5 ) ;
+        $boxes = 1 if $v and ! $boxes ;
+        return qq(<span class="bar zero" title="$title"></span>) unless $boxes ;
+        sprintf qq(<span class="bar %s" title="%s">%s</span>)
+          , $cls, $title, '<i></i>' x $boxes ;
       } ;
 
     my $fresh = '' ;
@@ -800,14 +808,16 @@ sub gen_histogram
         , "never reached", $n { z } ]
       ) ;
 
-    my $res = sprintf qq(<div class="histo" style="grid-template-columns:%dfr 3fr 3fr 3fr">\n)
-      , $MAX_h ;
+    my $res = sprintf qq(<div class="histo" style="--rows:%d;grid-template-columns:%dfr 3fr 3fr 3fr">\n)
+      , $H, $MAX_h ;
     $res .= qq(<div class="g g$_->[0]">$_->[1]</div>\n) for @grp ;
     $res .= sprintf qq(<div class="l">%s<b>%s</b></div>\n), $_->[2], _plural ( $_->[3], 'site' )
       for @grp ;
     $res .= "</div>\n" ;
-    $res .= sprintf qq(<p class="muted">The tallest bar is %s. Fresh mirrors are grouped by age in hours.</p>\n)
-      , _plural ( $max, 'site' ) ;
+    $res .= sprintf qq(<p class="muted">%s Fresh mirrors are grouped by age in hours.</p>\n)
+      , $max == $H
+        ? 'Each box is one site.'
+        : sprintf 'Each box represents %.1f sites.', $max / $H ;
     qq(<section class="card" id="age-histogram">\n<h2>Mirror age</h2>\n$res</section>\n) ;
   }
 
@@ -849,14 +859,15 @@ header.top .logo { margin-left: auto; max-height: 64px; }
 .stat.f { border-top-color: var(--f); } .stat.z { border-top-color: var(--z); }
 .summary { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: .9em; }
 .summary .st { margin-left: 4px; }
-.histo { display: grid; grid-template-rows: 150px auto; column-gap: 14px; }
+.histo { --hh: 150px; display: grid; grid-template-rows: var(--hh) auto; column-gap: 14px; }
 .g { display: flex; align-items: flex-end; justify-content: center; gap: 2px;
   border-bottom: 1px solid var(--line); }
-.bar { flex: 1; height: var(--h); min-height: 2px; border-radius: 2px 2px 0 0; }
+.bar { flex: 1; display: flex; flex-direction: column-reverse; gap: 2px; }
 .g:not(.gs) .bar { flex: 0 1 60%; }
-.bar.zero { background: var(--line) !important; }
-.bar.s { background: var(--s); } .bar.b { background: var(--b); }
-.bar.f { background: var(--f); } .bar.z { background: var(--z); }
+.bar i { flex: 0 0 calc((var(--hh) - (var(--rows) - 1) * 2px) / var(--rows)); border-radius: 1px; }
+.bar.zero { align-self: flex-end; height: 2px; background: var(--line); }
+.bar.s i { background: var(--s); } .bar.b i { background: var(--b); }
+.bar.f i { background: var(--f); } .bar.z i { background: var(--z); }
 .l { text-align: center; font-size: .85em; color: var(--muted); padding-top: 6px; }
 .l b { display: block; color: var(--text); font-weight: 600; }
 nav.regions { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -898,13 +909,12 @@ i.key { vertical-align: -1px; }
 .st { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .85em; font-weight: 600; }
 .st.ok { color: var(--s); background: color-mix(in srgb, var(--s) 14%, transparent); }
 .st.err { color: var(--f); background: color-mix(in srgb, var(--f) 14%, transparent); }
-.probes { display: grid; grid-template-columns: 3.5em 1fr 10em; gap: 4px 10px;
+.probes { display: grid; grid-template-columns: 3.5em max-content 1fr; gap: 4px 10px;
   align-items: center; font-size: .88em; margin-top: 10px; }
 .probes .hr { text-align: right; color: var(--muted); }
-.pbar { display: flex; height: 12px; }
-.pbar i { display: block; height: 100%; }
-.pbar i.s { background: var(--s); border-radius: 2px 0 0 2px; }
-.pbar i.f { background: var(--f); border-radius: 0 2px 2px 0; }
+.pbar { display: flex; gap: 2px; }
+.pbar i { width: 12px; height: 12px; border-radius: 2px; }
+.pbar i.s { background: var(--s); } .pbar i.f { background: var(--f); }
 .probes .num b { color: var(--f); font-weight: 600; }
 .legend summary { cursor: pointer; font-weight: 600; }
 .legend dl { margin: 12px 0 0; }
@@ -916,9 +926,9 @@ footer { color: var(--muted); font-size: .85em; margin-top: 24px; }
 @media (max-width: 640px) {
   .wrap { padding: 16px 10px 30px; }
   header.top h1 { font-size: 1.35em; }
-  .histo { grid-template-rows: 110px auto; column-gap: 6px; }
+  .histo { --hh: 110px; column-gap: 6px; }
+  .pbar i { width: 8px; }
   .l { font-size: .72em; }
-  .probes { grid-template-columns: 3em 1fr 7em; }
 }
 CSS
 
