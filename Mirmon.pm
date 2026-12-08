@@ -1744,33 +1744,9 @@ and updates the state of the mirror.
 
 =head1 SEE ALSO
 
-=begin html
-
-<p>
-<a href="mirmon.html">mirmon(1)</a>
-</p>
-
-=end html
-
-=begin man
-
 mirmon(1)
 
-=end man
-
 =head1 AUTHOR
-
-=begin html
-
-  <p>
-  &copy; 2003-2016 Henk P. Penning,
-  Faculty of Science, Utrecht University (original author, up to 2.11)
-  <br />
-  &copy; 2026 George Vlahavas (version 3.0 and later),
-  <a href="https://github.com/gapan/mirmon">https://github.com/gapan/mirmon</a>
-  </p>
-
-=end html
 
 =begin man
 

@@ -8,7 +8,7 @@
 # Edit Mirmon.pm and mirmon.pl, never mirmon itself.
 # usage: ./build.sh          (rebuild mirmon)
 #        ./build.sh --check  (exit 1 if mirmon is out of date)
-#        ./build.sh --docs   (regenerate the man, text and html docs
+#        ./build.sh --docs   (regenerate the man and text docs
 #                             from the POD in mirmon.pl and Mirmon.pm)
 
 set -eu
@@ -23,13 +23,10 @@ build () {
 # $1 = pod source, $2 = output basename, $3 = man page name, $4 = section
 docs () {
   ver=$(sed 's/^mirmon-//' VERSION)
-  tmp=$(mktemp -d)
   pod2man --name="$3" --section="$4" --release="mirmon-$ver" \
     --date="$(date -u +%Y-%m-%d)" "$1" "$2.$4"
   LC_ALL=C.UTF-8 GROFF_NO_SGR=1 nroff -man -Tutf8 "$2.$4" 2>/dev/null | col -bx > "$2.txt"
-  pod2html --infile="$1" --outfile="$2.html" --index --cachedir="$tmp" --quiet
-  rm -rf "$tmp"
-  echo "wrote $2.$4 $2.txt $2.html"
+  echo "wrote $2.$4 $2.txt"
 }
 
 if [ "${1:-}" = --docs ]; then
